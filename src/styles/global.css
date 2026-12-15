@@ -238,18 +238,33 @@ html[data-theme="light"] .editorial-bg-scrim-light {
   transition-delay: 600ms;
 }
 
-/* Медленный деликатный зум фонового фото главного экрана (1 -> 1.03 за 1200ms) */
-@keyframes hero-bg-zoom {
+/* Кроссфейд фона героя и медленный редакционный Ken Burns */
+@keyframes hero-kenburns {
   from {
     transform: scale(1);
   }
   to {
-    transform: scale(1.03);
+    transform: scale(1.08);
   }
 }
 
-.hero-bg-zoom {
-  animation: hero-bg-zoom 1200ms var(--ease-editorial) forwards;
+.hero-slide {
+  opacity: 0;
+  transition: opacity 1400ms var(--ease-editorial);
+  animation: hero-kenburns 16s var(--ease-editorial) infinite alternate;
+}
+
+.hero-slide.is-active {
+  opacity: 0.55;
+}
+
+html[data-theme="light"] .hero-slide.editorial-bg-image:not(.is-active) {
+  opacity: 0;
+  filter: none;
+}
+
+html[data-theme="light"] .hero-slide.editorial-bg-image.is-active {
+  opacity: 1;
 }
 
 /* Плавный CSS-зум (scale 1.03) фото карточки портфолио только при наведении на кликабельную кнопку */
@@ -372,7 +387,9 @@ dialog.editorial-dialog[open] {
 }
 
 [data-service-toggle] [data-service-chevron] {
-  transition: transform 300ms var(--ease-editorial);
+  transition:
+    transform 300ms var(--ease-editorial),
+    color 350ms var(--ease-editorial);
 }
 
 [data-service-toggle][aria-expanded="true"] [data-service-chevron] {
@@ -494,12 +511,14 @@ html.menu-open body {
 
   .animate-fade-in,
   .animate-fade-in-up,
-  .hero-bg-zoom {
+  .hero-slide {
     animation: none !important;
   }
 
-  .hero-bg-zoom {
-    transform: scale(1) !important;
+  .hero-slide {
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
   }
 
   .accordion-panel,

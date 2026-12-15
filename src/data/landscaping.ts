@@ -30,6 +30,8 @@ export interface LandscapingServiceItem {
   readonly deliverables: readonly string[];
   readonly priceLabel: string;
   readonly timelineLabel: string;
+  readonly imagePath: string;
+  readonly imageAlt: string;
   readonly isFeatured?: boolean;
 }
 
@@ -51,7 +53,8 @@ export type LandscapingWorkImageKey =
   | 'asphalt'
   | 'path-1'
   | 'path-2'
-  | 'materials';
+  | 'materials'
+  | 'hero';
 
 export interface LandscapingWorkSlideData {
   readonly id: string;
@@ -174,6 +177,8 @@ export const LANDSCAPING_SERVICES: readonly LandscapingServiceItem[] = [
     ],
     priceLabel: 'от 800 ₽/м²',
     timelineLabel: 'от 2 дней',
+    imagePath: 'landscaping/works/asphalt/asphalt',
+    imageAlt: 'Асфальтированный подъезд и парковка у современного дома',
   },
   {
     number: '02',
@@ -188,6 +193,8 @@ export const LANDSCAPING_SERVICES: readonly LandscapingServiceItem[] = [
     ],
     priceLabel: 'от 900 ₽/м²',
     timelineLabel: 'от 3 дней',
+    imagePath: 'landscaping/works/paths/path-1',
+    imageAlt: 'Мощение двора тёмной брусчаткой ёлочкой у кирпичного дома',
     isFeatured: true,
   },
   {
@@ -203,6 +210,8 @@ export const LANDSCAPING_SERVICES: readonly LandscapingServiceItem[] = [
     ],
     priceLabel: 'от 400 ₽/м',
     timelineLabel: 'от 1 дня',
+    imagePath: 'landscaping/hero/hero',
+    imageAlt: 'Бордюр и обрамление мощёной площадки у дома с гаражом',
   },
   {
     number: '04',
@@ -217,6 +226,8 @@ export const LANDSCAPING_SERVICES: readonly LandscapingServiceItem[] = [
     ],
     priceLabel: 'от 800 ₽/м²',
     timelineLabel: 'от 3 дней',
+    imagePath: 'landscaping/before-after/after',
+    imageAlt: 'Отмостка, ступени и мощение у входа в кирпичный дом',
   },
   {
     number: '05',
@@ -231,6 +242,8 @@ export const LANDSCAPING_SERVICES: readonly LandscapingServiceItem[] = [
     ],
     priceLabel: 'от 350 ₽/м²',
     timelineLabel: 'от 7 дней',
+    imagePath: 'landscaping/hero/hero',
+    imageAlt: 'Комплексное мощение двора с бордюром, посадками и въездом в гараж',
     isFeatured: true,
   },
   {
@@ -246,6 +259,8 @@ export const LANDSCAPING_SERVICES: readonly LandscapingServiceItem[] = [
     ],
     priceLabel: 'от 400 ₽/м',
     timelineLabel: 'от 2 дней',
+    imagePath: 'landscaping/before-after/after',
+    imageAlt: 'Водоотведение у дорожки: ревизионный люк, уклоны и мощение у дома',
   },
 ] as const;
 
@@ -589,8 +604,8 @@ export const LANDSCAPING_REVIEWS: readonly LandscapingReviewSlideData[] = [
     quote:
       'Брали работы под ключ: планировка участка, дренаж, отмостка, парковка и дорожки. Очень удобно, что не пришлось отдельно искать технику, поставщиков щебня и укладчиков — один договор, один руководитель, всё слаженно.',
     resultNote: 'Полная комплектация напрямую с завода',
-    imageKey: 'materials',
-    imageAlt: 'Материалы и подготовка комплексного благоустройства',
+    imageKey: 'hero',
+    imageAlt: 'Готовый двор с мощением и бордюром в КП «Московский дворик»',
   },
   {
     id: 'review-7',

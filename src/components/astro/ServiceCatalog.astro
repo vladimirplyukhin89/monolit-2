@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import { getImageAsset } from '../../utils/images';
+
 interface ServiceCatalogItem {
   readonly number: string;
   readonly category: string;
@@ -7,6 +10,8 @@ interface ServiceCatalogItem {
   readonly deliverables: readonly string[];
   readonly priceLabel: string;
   readonly timelineLabel: string;
+  readonly imagePath: string;
+  readonly imageAlt: string;
   readonly isFeatured?: boolean;
 }
 
@@ -18,11 +23,8 @@ interface Props {
 
 const { items, leadSource, priceClass = 'text-sm' } = Astro.props;
 
-const standardButtonClass =
-  'mt-5 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-sm border border-border-subtle bg-bg-primary px-4 text-sm text-text-primary transition-colors duration-300 ease-[var(--ease-editorial)] hover:border-accent hover:bg-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary';
-
-const featuredButtonClass =
-  'mt-5 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-sm bg-accent px-4 text-sm font-semibold text-white transition-colors duration-300 ease-[var(--ease-editorial)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary';
+const serviceButtonClass =
+  'mt-5 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-sm border border-border-subtle bg-bg-primary px-4 text-sm text-text-primary transition-colors duration-300 ease-[var(--ease-editorial)] group-hover:border-transparent group-hover:bg-accent group-hover:font-semibold group-hover:text-white group-hover:hover:bg-accent-hover hover:border-transparent hover:bg-accent-hover hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary';
 ---
 
 <div class="mt-12 grid grid-cols-1 gap-px border border-border-subtle bg-border-subtle md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
@@ -35,14 +37,12 @@ const featuredButtonClass =
             ? 'reveal-delay-200'
             : '';
       const descriptionId = `${leadSource}-description-${service.number}`;
+      const serviceImage = getImageAsset(service.imagePath, { useFallback: false });
 
       return (
         <article
           data-service-card
-          class:list={[
-            'flex h-full cursor-default flex-col justify-between bg-bg-secondary p-7 sm:p-8',
-            service.isFeatured && 'ring-1 ring-inset ring-border-accent',
-          ]}
+          class="group flex h-full cursor-default flex-col justify-between bg-bg-secondary p-7 transition-[background-color,box-shadow] duration-[350ms] ease-[var(--ease-editorial)] hover:bg-bg-elevated hover:ring-1 hover:ring-inset hover:ring-border-accent sm:p-8"
         >
           <div class:list={['reveal flex h-full flex-col justify-between', delayClass]}>
             <div>
@@ -51,18 +51,12 @@ const featuredButtonClass =
                   {service.number}
                 </span>
 
-                {service.isFeatured ? (
-                  <span class="inline-flex cursor-default items-center bg-accent-muted px-2.5 py-1 text-[11px] font-medium uppercase leading-none tracking-[0.16em] text-accent select-none">
-                    {service.category}
-                  </span>
-                ) : (
-                  <span class="cursor-default text-[11px] uppercase leading-none tracking-[0.18em] text-text-muted select-none">
-                    {service.category}
-                  </span>
-                )}
+                <span class="inline-flex cursor-default items-center text-[11px] uppercase leading-none tracking-[0.18em] text-text-muted transition-[color,background-color,padding] duration-[350ms] ease-[var(--ease-editorial)] select-none group-hover:bg-accent-muted group-hover:px-2.5 group-hover:py-1 group-hover:font-medium group-hover:tracking-[0.16em] group-hover:text-accent">
+                  {service.category}
+                </span>
               </div>
 
-              <h3 class="mt-6 text-xl font-normal leading-snug tracking-tight text-text-primary">
+              <h3 class="mt-6 text-xl font-normal leading-snug tracking-tight text-text-primary transition-colors duration-[350ms] ease-[var(--ease-editorial)] group-hover:text-accent">
                 {service.title}
               </h3>
 
@@ -86,7 +80,7 @@ const featuredButtonClass =
                 <span data-service-toggle-label>Подробнее</span>
                 <svg
                   data-service-chevron
-                  class="h-3.5 w-3.5"
+                  class="h-3.5 w-3.5 transition-colors duration-[350ms] ease-[var(--ease-editorial)] group-hover:text-accent"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -99,17 +93,25 @@ const featuredButtonClass =
                 </svg>
               </button>
 
-              <ul class="mt-5 space-y-2.5 border-t border-border-subtle pt-5">
+              <ul class="sr-only">
                 {service.deliverables.map((point) => (
-                  <li class="flex items-start gap-2.5 text-xs leading-relaxed text-text-secondary">
-                    <span
-                      class="mt-[0.45em] h-1 w-1 shrink-0 bg-accent"
-                      aria-hidden="true"
-                    />
-                    <span>{point}</span>
-                  </li>
+                  <li>{point}</li>
                 ))}
               </ul>
+
+              {serviceImage && (
+                <div class="mt-5 overflow-hidden">
+                  <Image
+                    src={serviceImage}
+                    alt={service.imageAlt}
+                    widths={[480, 768, 960]}
+                    sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-[16/10] w-full object-cover object-center"
+                  />
+                </div>
+              )}
             </div>
 
             <div class="mt-8 border-t border-border-subtle pt-5">
@@ -124,7 +126,7 @@ const featuredButtonClass =
                 type="button"
                 data-lead-trigger={leadSource}
                 aria-label={`Выбрать услугу: ${service.title}`}
-                class={service.isFeatured ? featuredButtonClass : standardButtonClass}
+                class={serviceButtonClass}
               >
                 Выбрать услугу
               </button>

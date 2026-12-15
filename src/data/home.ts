@@ -18,6 +18,8 @@ export interface ServiceItem {
   readonly deliverables: readonly string[];
   readonly priceLabel: string;
   readonly timelineLabel: string;
+  readonly imagePath: string;
+  readonly imageAlt: string;
   readonly isFeatured?: boolean;
 }
 
@@ -89,6 +91,8 @@ export const SERVICE_ITEMS: readonly ServiceItem[] = [
     ],
     priceLabel: 'от 1 500 ₽/м²',
     timelineLabel: '30–45 дней',
+    imagePath: 'remont/portfolio/design-1',
+    imageAlt: 'Гостиная-столовая с камином и сценариями света после дизайн-проекта',
   },
   {
     number: '02',
@@ -103,6 +107,8 @@ export const SERVICE_ITEMS: readonly ServiceItem[] = [
     ],
     priceLabel: 'от 15 000 ₽/м²',
     timelineLabel: 'от 3 месяцев',
+    imagePath: 'remont/portfolio/design-5',
+    imageAlt: 'Гостиная после ремонта под ключ: отделка, свет и встроенная мебель',
   },
   {
     number: '03',
@@ -117,6 +123,8 @@ export const SERVICE_ITEMS: readonly ServiceItem[] = [
     ],
     priceLabel: '40 000 ₽/м²',
     timelineLabel: 'единая цена',
+    imagePath: 'remont/hero/hero',
+    imageAlt: 'Санузел под ключ с камнем, сантехникой и встроенным светом',
     isFeatured: true,
   },
   {
@@ -132,6 +140,8 @@ export const SERVICE_ITEMS: readonly ServiceItem[] = [
     ],
     priceLabel: 'по смете',
     timelineLabel: 'по СНиП и ПУЭ',
+    imagePath: 'remont/portfolio/design-3',
+    imageAlt: 'Санузел с сантехникой, скрытой электрикой и сценариями освещения',
   },
   {
     number: '05',
@@ -146,6 +156,8 @@ export const SERVICE_ITEMS: readonly ServiceItem[] = [
     ],
     priceLabel: 'входит в пакет',
     timelineLabel: 'весь срок работ',
+    imagePath: 'remont/portfolio/design-4',
+    imageAlt: 'Мастер-санузел со сложной каменной облицовкой и точными примыканиями',
   },
   {
     number: '06',
@@ -160,6 +172,8 @@ export const SERVICE_ITEMS: readonly ServiceItem[] = [
     ],
     priceLabel: 'под бюджет',
     timelineLabel: 'без наценок',
+    imagePath: 'remont/portfolio/design-2',
+    imageAlt: 'Кухня с мебелью, светом и чистовой отделкой после комплектации',
   },
 ] as const;
 

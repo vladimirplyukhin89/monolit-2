@@ -35,6 +35,7 @@ const afterLandscapingImage = getImageAsset('landscaping/before-after/after');
 const asphaltWorkImage = getImageAsset('landscaping/works/asphalt/asphalt');
 const path1WorkImage = getImageAsset('landscaping/works/paths/path-1');
 const path2WorkImage = getImageAsset('landscaping/works/paths/path-2');
+const heroWorkImage = getImageAsset('landscaping/hero/hero');
 const materialsSupplyImage =
   getImageAsset('landscaping/materials/объект-3', { useFallback: false }) ??
   getFirstImageInDir('landscaping/materials');
@@ -45,6 +46,7 @@ const WORK_IMAGE_ASSETS: Record<LandscapingWorkImageKey, ImageMetadata | null> =
   'path-1': path1WorkImage,
   'path-2': path2WorkImage,
   materials: materialsSupplyImage,
+  hero: heroWorkImage,
 };
 
 async function resolveOptimizedSrc(
@@ -70,6 +72,7 @@ const [
   optimizedPath1Src,
   optimizedPath2Src,
   optimizedMaterialsSrc,
+  optimizedHeroSrc,
 ] = await Promise.all([
   resolveOptimizedSrc(beforeLandscapingImage, 86),
   resolveOptimizedSrc(afterLandscapingImage, 86),
@@ -77,6 +80,7 @@ const [
   resolveOptimizedSrc(path1WorkImage, 84),
   resolveOptimizedSrc(path2WorkImage, 84),
   resolveOptimizedSrc(materialsSupplyImage, 84),
+  resolveOptimizedSrc(heroWorkImage, 84),
 ]);
 
 const OPTIMIZED_WORK_SRC: Record<LandscapingWorkImageKey, string> = {
@@ -85,6 +89,7 @@ const OPTIMIZED_WORK_SRC: Record<LandscapingWorkImageKey, string> = {
   'path-1': optimizedPath1Src,
   'path-2': optimizedPath2Src,
   materials: optimizedMaterialsSrc,
+  hero: optimizedHeroSrc,
 };
 
 const workGalleryTabs: readonly GalleryTab[] = LANDSCAPING_WORK_CATEGORIES.map(
@@ -163,8 +168,26 @@ const landscapingConsultationContactInfo = {
       'тротуарная плитка',
     ]}
     ctaText="Заказать расчёт"
-    imagePath="src/assets/images/landscaping/hero/"
+    imagePath="landscaping/hero/hero"
     imageAlt="Благоустроенный загородный участок с мощением брусчаткой, отмосткой и дренажом в Тюмени"
+    imageSlides={[
+      {
+        path: 'landscaping/hero/hero',
+        alt: 'Мощение двора брусчаткой и бордюром у загородного дома',
+      },
+      {
+        path: 'landscaping/works/asphalt/asphalt',
+        alt: 'Асфальтированный подъезд и парковка у современного дома',
+      },
+      {
+        path: 'landscaping/works/paths/path-1',
+        alt: 'Дорожки из тёмной брусчатки ёлочкой у кирпичного дома',
+      },
+      {
+        path: 'landscaping/before-after/after',
+        alt: 'Входная группа после благоустройства: ступени, газон и освещение',
+      },
+    ]}
     modalSource="landscaping-hero-cta"
   />
 

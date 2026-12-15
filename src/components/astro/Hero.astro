@@ -1,7 +1,13 @@
 ---
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import { getFirstImageInDir, getImageAsset } from '../../utils/images';
+
+export interface HeroBackgroundSlide {
+  readonly path: string;
+  readonly alt: string;
+}
 
 export interface Props {
   meta: string;
@@ -13,6 +19,7 @@ export interface Props {
   ctaText: string;
   imagePath: string;
   imageAlt: string;
+  imageSlides?: readonly HeroBackgroundSlide[];
   modalSource?: string;
   breadcrumbCurrent?: string;
 }
@@ -27,13 +34,31 @@ const {
   ctaText,
   imagePath,
   imageAlt,
+  imageSlides = [],
   modalSource = 'hero-cta',
   breadcrumbCurrent,
 } = Astro.props;
 
-const heroImage =
-  getImageAsset(imagePath, { useFallback: false }) ??
-  getFirstImageInDir(imagePath, { useFallback: true });
+function resolveSlideImage(path: string): ImageMetadata | null {
+  return (
+    getImageAsset(path, { useFallback: false }) ??
+    getFirstImageInDir(path, { useFallback: false })
+  );
+}
+
+const requestedSlides: readonly HeroBackgroundSlide[] =
+  imageSlides.length > 0 ? imageSlides : [{ path: imagePath, alt: imageAlt }];
+
+const heroSlides = requestedSlides.flatMap((slide) => {
+  const image = resolveSlideImage(slide.path);
+  return image ? [{ image, alt: slide.alt }] : [];
+});
+
+const fallbackImage =
+  heroSlides.length === 0
+    ? (getImageAsset(imagePath, { useFallback: false }) ??
+      getFirstImageInDir(imagePath, { useFallback: true }))
+    : null;
 
 const showBreadcrumbs =
   Boolean(breadcrumbCurrent) && Astro.url.pathname !== '/';
@@ -43,33 +68,52 @@ const showBreadcrumbs =
   id="hero"
   class="relative overflow-hidden border-b border-border-subtle bg-bg-primary"
 >
-  <!-- Фоновое изображение с деликатным чистым CSS-зумом (scale 1 -> 1.03 за 1200ms) -->
+  <!-- Фоновый кроссфейд: смена кадра каждые 4.8 с и медленный Ken Burns -->
   <div
     aria-hidden="true"
+    data-hero-slider
     class="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
   >
     {
-      heroImage ? (
+      heroSlides.length > 0 ? (
+        heroSlides.map((slide, index) => (
+          <Image
+            src={slide.image}
+            alt={slide.alt}
+            data-hero-slide
+            widths={[768, 1280, 1920]}
+            sizes="100vw"
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : 'low'}
+            decoding="async"
+            class:list={[
+              'hero-slide editorial-bg-image absolute inset-0 h-full w-full object-cover object-center',
+              index === 0 && 'is-active',
+            ]}
+            style={`animation-delay: ${index * -4}s`}
+          />
+        ))
+      ) : fallbackImage ? (
         <Image
-          src={heroImage}
+          src={fallbackImage}
           alt={imageAlt}
           widths={[768, 1280, 1920]}
           sizes="100vw"
           loading="eager"
           fetchpriority="high"
           decoding="async"
-          class="editorial-bg-image hero-bg-zoom h-full w-full object-cover object-center opacity-55"
+          class="hero-slide editorial-bg-image is-active absolute inset-0 h-full w-full object-cover object-center"
         />
       ) : (
         <div class="h-full w-full bg-gradient-to-br from-bg-elevated via-bg-secondary to-bg-primary" />
       )
     }
 
-    <!-- Тёмная тема: плотное затемнение слева и снизу -->
-    <div class="editorial-bg-scrim-dark absolute inset-0 bg-gradient-to-r from-[#09090B]/90 via-[#09090B]/55 to-[#09090B]/20" />
-    <div class="editorial-bg-scrim-dark absolute inset-0 bg-gradient-to-t from-[#09090B]/90 via-[#09090B]/55 to-[#09090B]/20" />
+    <!-- Тёмная тема: затемнение слева и снизу, ещё на 5% светлее -->
+    <div class="editorial-bg-scrim-dark absolute inset-0 bg-gradient-to-r from-[#09090B]/80 via-[#09090B]/45 to-[#09090B]/10" />
+    <div class="editorial-bg-scrim-dark absolute inset-0 bg-gradient-to-t from-[#09090B]/80 via-[#09090B]/45 to-[#09090B]/10" />
     <!-- Светлая тема: только боковой градиент под белым текстом, центр и правый край кадра открыты -->
-    <div class="editorial-bg-scrim-light absolute inset-0 bg-gradient-to-r from-[#09090B]/85 via-[#09090B]/35 to-transparent" />
+    <div class="editorial-bg-scrim-light absolute inset-0 bg-gradient-to-r from-[#09090B]/75 via-[#09090B]/25 to-transparent" />
   </div>
 
   <div
@@ -170,3 +214,83 @@ const showBreadcrumbs =
     }
   </div>
 </section>
+
+<script>
+  const HERO_INTERVAL_MS = 4800;
+  const HERO_TIMER_KEY = '__monolitHeroTimers';
+
+  function prefersReducedMotion(): boolean {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function heroTimers(): Set<number> {
+    const host = window as Window & { [HERO_TIMER_KEY]?: Set<number> };
+    host[HERO_TIMER_KEY] ??= new Set();
+    return host[HERO_TIMER_KEY];
+  }
+
+  function stopHeroSliders(): void {
+    const timers = heroTimers();
+    document.querySelectorAll<HTMLElement>('[data-hero-slider]').forEach((slider) => {
+      const timerId = Number(slider.dataset.heroTimer);
+      if (Number.isFinite(timerId) && timerId > 0) {
+        window.clearInterval(timerId);
+        timers.delete(timerId);
+      }
+      delete slider.dataset.heroTimer;
+      delete slider.dataset.heroBound;
+    });
+    timers.forEach((timerId) => window.clearInterval(timerId));
+    timers.clear();
+  }
+
+  function initHeroSliders(): void {
+    stopHeroSliders();
+
+    if (prefersReducedMotion()) {
+      return;
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-hero-slider]').forEach((slider) => {
+      const slides = Array.from(
+        slider.querySelectorAll<HTMLElement>('[data-hero-slide]'),
+      );
+
+      if (slides.length < 2) {
+        return;
+      }
+
+      slider.dataset.heroBound = 'true';
+      let index = slides.findIndex((slide) => slide.classList.contains('is-active'));
+      if (index < 0) {
+        index = 0;
+        slides[0]?.classList.add('is-active');
+      }
+
+      const timerId = window.setInterval(() => {
+        if (document.hidden) {
+          return;
+        }
+
+        const current = slides[index];
+        const nextIndex = (index + 1) % slides.length;
+        const next = slides[nextIndex];
+        current?.classList.remove('is-active');
+        next?.classList.add('is-active');
+        index = nextIndex;
+      }, HERO_INTERVAL_MS);
+
+      heroTimers().add(timerId);
+      slider.dataset.heroTimer = String(timerId);
+    });
+  }
+
+  const host = window as Window & { __monolitHeroListeners?: boolean };
+  if (!host.__monolitHeroListeners) {
+    host.__monolitHeroListeners = true;
+    document.addEventListener('astro:before-swap', stopHeroSliders);
+    document.addEventListener('astro:page-load', initHeroSliders);
+  }
+
+  initHeroSliders();
+</script>
