@@ -26,8 +26,11 @@
   --color-text-muted: #6E6E77;
   --color-border-subtle: #27272A;
 
-  /* Фирменные цвета самих иконок связи. Кружок остаётся тёмным. */
-  --color-brand-phone: #D4D4D8;
+  /* Телефон и почта: фирменный фон кружка, иконка белая.
+     Мессенджеры: цвет на самой иконке, кружок тёмный.
+     Фоны телефона и почты поменяны местами: почта — бывший зелёный телефона, телефон — бывший синий почты. */
+  --color-brand-phone: #0284C7;
+  --color-brand-email: #059669;
   --color-brand-telegram: #26A5E4;
   --color-brand-whatsapp: #25D366;
   --color-brand-max: #5B5CE6;
@@ -144,6 +147,7 @@ html[data-theme="light"] .editorial-bg-scrim-light {
     scroll-padding-top: 4.5rem;
     max-width: 100%;
     overflow-x: clip;
+    scrollbar-gutter: stable;
     -webkit-tap-highlight-color: transparent;
   }
 

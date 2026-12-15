@@ -341,8 +341,6 @@ export default function TabbedGallery({
                       <button
                         type="button"
                         data-lead-trigger={slide.leadSource ?? leadSource}
-                        data-lead-complex={slide.location ?? activeTab.label}
-                        data-lead-title={slide.title}
                         className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-sm bg-accent px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary sm:w-auto"
                       >
                         <span>{slide.ctaLabel ?? ctaLabel}</span>

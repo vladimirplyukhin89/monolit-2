@@ -463,7 +463,36 @@ const ctaHref = isLandscaping ? '#contact-form' : '/remont#contact-form';
       }
       openIcon?.classList.toggle('hidden', isOpen);
       closeIcon?.classList.toggle('hidden', !isOpen);
-      document.documentElement.classList.toggle('menu-open', isOpen);
+
+      const header = document.getElementById('site-header');
+      const clearScrollLockPadding = (): void => {
+        document.body.style.paddingRight = '';
+        if (header instanceof HTMLElement) {
+          header.style.paddingRight = '';
+        }
+      };
+
+      if (isOpen) {
+        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+        const beforeWidth = document.body.getBoundingClientRect().width;
+        document.documentElement.classList.add('menu-open');
+        // clientWidth при scrollbar-gutter: stable может вырасти, хотя рамка страницы не сдвинулась.
+        // Компенсируем только реальный рост; если полоса уже была нулевой, сдвигать нечего.
+        const grew = Math.round(document.body.getBoundingClientRect().width - beforeWidth);
+        const compensation = grew > 0 ? Math.max(grew, scrollbarWidth) : 0;
+        if (compensation > 0) {
+          const pad = `${compensation}px`;
+          document.body.style.paddingRight = pad;
+          if (header instanceof HTMLElement && getComputedStyle(header).position === 'fixed') {
+            header.style.paddingRight = pad;
+          }
+        } else {
+          clearScrollLockPadding();
+        }
+      } else {
+        document.documentElement.classList.remove('menu-open');
+        clearScrollLockPadding();
+      }
     };
 
     toggleBtn.addEventListener('click', () => {

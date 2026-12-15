@@ -249,7 +249,7 @@ export default function ConsultationSection({
                     </div>
                   </fieldset>
 
-                  <div className="border-t border-border-subtle pt-6">
+                  <div className="border-t border-border-subtle pt-6 mt-3.5">
                     <p className="cursor-default text-xs uppercase tracking-[0.18em] text-text-muted">
                       <span className="font-serif text-sm italic normal-case tracking-normal text-accent">
                         02

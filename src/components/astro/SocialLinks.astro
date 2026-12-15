@@ -88,11 +88,19 @@ if (maxHref) {
 const resolvedItems: readonly SocialLinkItem[] = items ?? defaultItems;
 
 const buttonClass =
-  'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border-subtle bg-bg-secondary transition duration-300 ease-[var(--ease-editorial)] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none';
+  'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border transition duration-300 ease-[var(--ease-editorial)] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none';
+
+const buttonSurface: Record<SocialChannelId, string> = {
+  phone: 'border-transparent bg-brand-phone text-white',
+  email: 'border-transparent bg-brand-email text-white',
+  telegram: 'border-border-subtle bg-bg-secondary',
+  whatsapp: 'border-border-subtle bg-bg-secondary',
+  max: 'border-border-subtle bg-bg-secondary',
+};
 
 const iconTone: Record<SocialChannelId, string> = {
-  phone: 'text-brand-phone',
-  email: 'text-text-primary',
+  phone: 'text-white',
+  email: 'text-white',
   telegram: 'text-brand-telegram',
   whatsapp: 'text-brand-whatsapp',
   max: 'text-brand-max',
@@ -119,7 +127,7 @@ const iconClass = isCompact ? 'h-4 w-4' : 'h-5 w-5';
           rel={item.external ? 'noopener noreferrer' : undefined}
           aria-label={item.ariaLabel}
           title={item.title ?? item.ariaLabel}
-          class={buttonClass}
+          class:list={[buttonClass, buttonSurface[item.id]]}
         >
           {item.id === 'phone' && (
             <svg
