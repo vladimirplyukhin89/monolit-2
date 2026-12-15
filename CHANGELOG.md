@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.28](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.27...v0.0.28) (2026-12-15)
+
+
+### Bug Fixes
+
+* перенос строки в заголовках на разводящей странице index.astro ([eebc27a](https://github.com/vladimirplyukhin89/monolit-2/commit/eebc27a099425489ff0affe69ab30b447f49b7d2))
+
 ### [0.0.27](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.26...v0.0.27) (2026-12-15)
 
 
