@@ -13,6 +13,7 @@ export type ConsultationTopicId =
 export type PreferredContactChannelId =
   | 'phone'
   | 'telegram'
+  | 'whatsapp'
   | 'max'
   | 'meeting';
 
@@ -83,6 +84,11 @@ export const PREFERRED_CONTACT_CHANNELS: readonly PreferredContactChannelOption[
       id: 'telegram',
       label: 'Telegram',
       hint: 'Спокойно в чате',
+    },
+    {
+      id: 'whatsapp',
+      label: 'WhatsApp',
+      hint: 'Быстро в чате',
     },
     {
       id: 'max',

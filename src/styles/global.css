@@ -26,6 +26,12 @@
   --color-text-muted: #6E6E77;
   --color-border-subtle: #27272A;
 
+  /* Фирменные цвета самих иконок связи. Кружок остаётся тёмным. */
+  --color-brand-phone: #D4D4D8;
+  --color-brand-telegram: #26A5E4;
+  --color-brand-whatsapp: #25D366;
+  --color-brand-max: #5B5CE6;
+
   /* Шрифтовая пара: Manrope + Cormorant Garamond */
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Cormorant Garamond", ui-serif, Georgia, Cambria, serif;

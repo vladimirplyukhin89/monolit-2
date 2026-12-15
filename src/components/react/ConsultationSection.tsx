@@ -172,7 +172,7 @@ export default function ConsultationSection({
     <section
       id="contact-form"
       aria-labelledby={`${formId}-heading`}
-      className="scroll-mt-20 bg-bg-primary py-20 sm:py-28 lg:py-32"
+      className="scroll-mt-20 bg-bg-primary py-14 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
@@ -357,7 +357,7 @@ export default function ConsultationSection({
                       <div
                         role="radiogroup"
                         aria-label="Удобный способ связи"
-                        className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+                        className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3"
                       >
                         {channels.map((channel) => {
                           const isActive = form.channel === channel.id;

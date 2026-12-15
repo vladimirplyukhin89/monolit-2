@@ -1,12 +1,10 @@
 ---
-import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import Header from '../components/astro/Header.astro';
 import Footer from '../components/astro/Footer.astro';
 import LeadModal from '../components/react/LeadModal';
 import CookieBanner from '../components/react/CookieBanner';
 import { SITE_CONFIG } from '../data/navigation';
-import ogImageSrc from '../assets/images/common/logo-alt.jpg';
 
 export interface Props {
   title?: string;
@@ -26,13 +24,7 @@ const {
   compact = false,
 } = Astro.props;
 
-const ogImage = await getImage({
-  src: ogImageSrc,
-  format: 'jpg',
-  width: 1200,
-  quality: 85,
-});
-const ogImageUrl = new URL(ogImage.src, Astro.site ?? Astro.url).href;
+const ogImageUrl = new URL('/og-image.jpg', Astro.site ?? Astro.url).href;
 const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href;
 ---
 
@@ -48,19 +40,6 @@ const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astr
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#09090B" />
-    <script is:inline>
-      (function () {
-        try {
-          if (localStorage.getItem('theme') === 'light') {
-            document.documentElement.setAttribute('data-theme', 'light');
-            var themeMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeMeta) themeMeta.setAttribute('content', '#F4F5F7');
-          }
-        } catch (error) {
-          /* localStorage может быть недоступен */
-        }
-      })();
-    </script>
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:site_name" content={SITE_CONFIG.brandName} />
@@ -69,9 +48,11 @@ const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astr
     <meta property="og:url" content={pageUrl} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content={String(ogImage.attributes.width)} />
-    <meta property="og:image:height" content={String(ogImage.attributes.height)} />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="305" />
     <meta property="og:image:alt" content={`${SITE_CONFIG.brandName} — строительство, ремонт под ключ и благоустройство`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageUrl} />
     <title>{title}</title>
 
     <!-- Шрифтовая пара: Manrope + Cormorant Garamond -->

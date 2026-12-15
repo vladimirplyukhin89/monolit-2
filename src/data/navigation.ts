@@ -9,7 +9,7 @@ export interface SecondaryNavItem {
   readonly href: string;
 }
 
-export type MessengerId = 'telegram' | 'max';
+export type MessengerId = 'telegram' | 'whatsapp' | 'max';
 
 export interface MessengerLink {
   readonly id: MessengerId;
@@ -18,7 +18,7 @@ export interface MessengerLink {
   readonly href: string;
 }
 
-export type SocialChannelId = 'phone' | 'email' | 'telegram' | 'max';
+export type SocialChannelId = 'phone' | 'email' | 'telegram' | 'whatsapp' | 'max';
 
 export interface SocialLinkItem {
   readonly id: SocialChannelId;
@@ -32,6 +32,7 @@ export interface CompanySocialLinksConfig {
   readonly phoneHref: string;
   readonly emailHref: string;
   readonly telegramHref: string;
+  readonly whatsappHref: string;
   readonly maxHref: string;
 }
 
@@ -153,6 +154,7 @@ export const COMPANY_SOCIAL_LINKS: CompanySocialLinksConfig = {
   phoneHref: 'tel:+79199507722',
   emailHref: 'mailto:monolittmn@mail.ru',
   telegramHref: 'https://t.me/+79199507722',
+  whatsappHref: 'https://wa.me/79199507722',
   maxHref: 'https://max.ru',
 } as const;
 
@@ -162,6 +164,12 @@ export const MESSENGER_LINKS: readonly MessengerLink[] = [
     label: 'Написать в Telegram',
     shortLabel: 'Telegram',
     href: COMPANY_SOCIAL_LINKS.telegramHref,
+  },
+  {
+    id: 'whatsapp',
+    label: 'Написать в WhatsApp',
+    shortLabel: 'WhatsApp',
+    href: COMPANY_SOCIAL_LINKS.whatsappHref,
   },
   {
     id: 'max',
@@ -196,7 +204,7 @@ export const HUB_CONFIG: HubConfig = {
   title: 'МОНОЛИТ — выбор направления в Тюмени: ремонт квартир или благоустройство участков',
   description:
     'Два отдельных направления компании МОНОЛИТ в Тюмени с 2021 года. Ремонт квартир: дизайн-проект, черновые и чистовые работы, инженерия. Благоустройство участков: асфальтирование, брусчатка, водоотведение, отмостки.',
-  subtitle: 'Тюмень · С 2021 года',
+  subtitle: 'Тюмень · С 2020 года',
   phoneDisplay: COMPANY_CONTACTS.phoneDisplay,
   phoneHref: COMPANY_CONTACTS.phoneHref,
   email: COMPANY_CONTACTS.email,
@@ -211,9 +219,23 @@ export const HUB_CONFIG: HubConfig = {
   messengers: COMPANY_CONTACTS.messengers,
   cards: [
     {
+      id: 'blagoustrojstvo',
+      href: '/blagoustrojstvo',
+      eyebrow: '01 · Территория',
+      titlePrefix: 'Благоустройство ',
+      titleAccent: 'придомовых территорий',
+      subtitle:
+        'Брусчатка, асфальтирование, отмостки и дренаж под ключ.',
+      works: ['Асфальтирование', 'Брусчатка', 'Водоотведение', 'Отмостки'],
+      actionLabel: 'Перейти к благоустройству',
+      imagePath: 'hub/landscaping-card',
+      imageAlt:
+        'Благоустроенный загородный участок с брусчаткой, отмосткой и газоном в Тюмени',
+    },
+    {
       id: 'remont',
       href: '/remont',
-      eyebrow: '01 · Интерьеры',
+      eyebrow: '02 · Интерьеры',
       titlePrefix: 'Ремонт квартир ',
       titleAccent: 'под\u00A0ключ',
       subtitle:
@@ -223,20 +245,6 @@ export const HUB_CONFIG: HubConfig = {
       imagePath: 'hub/remont-card',
       imageAlt:
         'Современный интерьер квартиры после комплексного ремонта под ключ в Тюмени',
-    },
-    {
-      id: 'blagoustrojstvo',
-      href: '/blagoustrojstvo',
-      eyebrow: '02 · Территория',
-      titlePrefix: 'Благоустройство ',
-      titleAccent: 'участков',
-      subtitle:
-        'Брусчатка, асфальтирование, отмостки и дренаж от прямых производителей.',
-      works: ['Асфальтирование', 'Брусчатка', 'Водоотведение', 'Отмостки'],
-      actionLabel: 'Перейти к благоустройству',
-      imagePath: 'hub/landscaping-card',
-      imageAlt:
-        'Благоустроенный загородный участок с брусчаткой, отмосткой и газоном в Тюмени',
     },
   ],
 } as const;

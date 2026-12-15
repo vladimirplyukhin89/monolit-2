@@ -1,7 +1,6 @@
 ---
 import LogoAlt from '../../assets/images/common/logo-alt.svg';
 import SocialLinks from './SocialLinks.astro';
-import ThemeToggle from './ThemeToggle.astro';
 import {
   COMPANY_CONTACTS,
   DIRECTION_PAGES,
@@ -74,7 +73,7 @@ const ctaHref = isLandscaping ? '#contact-form' : '/remont#contact-form';
             class="hidden h-4 w-px shrink-0 bg-border-subtle sm:inline-block"
           />
 
-          <p class="hidden cursor-default truncate text-xs uppercase tracking-[0.18em] text-text-muted sm:block">
+          <p class="hidden cursor-default truncate text-xs uppercase tracking-[0.18em] text-text-secondary sm:block">
             {HUB_CONFIG.subtitle}
           </p>
         </div>
@@ -94,8 +93,6 @@ const ctaHref = isLandscaping ? '#contact-form' : '/remont#contact-form';
               ariaLabel="Быстрая связь и мессенджеры"
             />
           </div>
-
-          <ThemeToggle class="hidden lg:inline-flex" />
 
           <button
             type="button"
@@ -157,11 +154,6 @@ const ctaHref = isLandscaping ? '#contact-form' : '/remont#contact-form';
           <p class="mb-4 text-xs uppercase tracking-[0.2em] text-text-muted">
             {HUB_CONFIG.subtitle}
           </p>
-
-          <div class="mb-6 flex items-center justify-between gap-4 border-b border-border-subtle pb-5">
-            <p class="text-xs uppercase tracking-[0.2em] text-text-muted">Тема</p>
-            <ThemeToggle />
-          </div>
 
           <nav
             aria-label="Направления компании"
@@ -294,8 +286,6 @@ const ctaHref = isLandscaping ? '#contact-form' : '/remont#contact-form';
             />
           </div>
 
-          <ThemeToggle />
-
           <a
             href={ctaHref}
             data-lead-trigger={ctaTrigger}
@@ -356,11 +346,6 @@ const ctaHref = isLandscaping ? '#contact-form' : '/remont#contact-form';
           <p class="mb-4 text-xs uppercase tracking-[0.2em] text-text-muted">
             {regionMeta}
           </p>
-
-          <div class="mb-6 flex items-center justify-between gap-4 border-b border-border-subtle pb-5">
-            <p class="text-xs uppercase tracking-[0.2em] text-text-muted">Тема</p>
-            <ThemeToggle />
-          </div>
 
           <!-- Переключатель разделов в мобильном меню -->
           <div
