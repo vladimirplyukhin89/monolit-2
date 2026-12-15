@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.27](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.26...v0.0.27) (2026-12-15)
+
+
+### Features
+
+* оставить тёмную тему и обновить подачу МОНОЛИТ ([e4fad84](https://github.com/vladimirplyukhin89/monolit-2/commit/e4fad845d576ab3cf9e28740cd9ad3f43d8d01dc))
+* свести заявки к одной форме и закрепить скидку 10% ([02c5fe3](https://github.com/vladimirplyukhin89/monolit-2/commit/02c5fe3167186cbe657e526d3f2bce69bc03569e))
+* сократить меню шапки и выровнять якоря под хедер ([8cc8bd3](https://github.com/vladimirplyukhin89/monolit-2/commit/8cc8bd3e42772de69c588e517baca02f7ab41269))
+* удержать пропорции слайдов работ и отзывов ([9b34dd8](https://github.com/vladimirplyukhin89/monolit-2/commit/9b34dd86148ce5e6165ba5c93f671e445fe69548))
+
+
+### Bug Fixes
+
+* доработка соц. иконок, индентичности ФОС и порядка блоков на страницах ([a476274](https://github.com/vladimirplyukhin89/monolit-2/commit/a476274d1b79eb6d90a976c6454831bf2d0ec1f0))
+* Финальная проверка для билда ([6b3c088](https://github.com/vladimirplyukhin89/monolit-2/commit/6b3c08886ad84186704ffc7941ea6bf2ad18770d))
+
 ### [0.0.26](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.25...v0.0.26) (2026-11-24)
 
 
