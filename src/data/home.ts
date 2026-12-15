@@ -178,3 +178,49 @@ export const SERVICES_OFFER: ServicesOfferData = {
   ctaHref: '/remont#contact-form',
   note: 'Ответим в течение 15 минут в рабочее время',
 } as const;
+
+export interface RepairAboutStat {
+  readonly number: string;
+  readonly value: string;
+  readonly label: string;
+  readonly note: string;
+}
+
+export interface RepairAboutData {
+  readonly eyebrow: string;
+  readonly titlePrefix: string;
+  readonly titleAccent: string;
+  readonly editorialLead: string;
+  readonly editorialBody: string;
+  readonly stats: readonly RepairAboutStat[];
+}
+
+export const REPAIR_ABOUT_DATA: RepairAboutData = {
+  eyebrow: 'О компании · Монолит',
+  titlePrefix: 'Квартиры, в которых ',
+  titleAccent: 'спокойно жить',
+  editorialLead:
+    'Ремонт в Тюмени мы ведём как один договор: смета фиксируется до старта, сроки стоят в графике, а скрытые работы закрываем только после фотофиксации и вашей приёмки.',
+  editorialBody:
+    'Работаем официально как ИП Ерамасов В.Н. На объекте одна команда — от дизайн-проекта и инженерии до чистовой отделки и клининга. С 2020 года сдали более 300 квартир и домов, без скрытых доплат и с гарантией 2 года по договору.',
+  stats: [
+    {
+      number: '01',
+      value: '300+',
+      label: 'Сданных объектов',
+      note: 'Квартиры и дома в Тюмени — от приёмки у застройщика до заезда',
+    },
+    {
+      number: '02',
+      value: 'с 2020',
+      label: 'Года на объектах',
+      note: 'Знаем планировки местных ЖК, узлы застройщиков и реальные сроки поставок',
+    },
+    {
+      number: '03',
+      value: '2 года',
+      label: 'Гарантия по договору',
+      note: 'Инженерия, черновая и чистовая отделка — с ответственностью в договоре',
+    },
+  ],
+} as const;

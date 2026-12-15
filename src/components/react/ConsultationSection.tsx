@@ -172,7 +172,7 @@ export default function ConsultationSection({
     <section
       id="contact-form"
       aria-labelledby={`${formId}-heading`}
-      className="scroll-mt-20 bg-bg-primary py-14 sm:py-20 lg:py-24"
+      className="border-b border-border-subtle bg-bg-primary py-14 sm:py-16 xl:py-20"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">

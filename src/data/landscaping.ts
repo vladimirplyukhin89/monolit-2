@@ -100,12 +100,10 @@ export const LANDSCAPING_CONTACTS: LandscapingContacts = {
 } as const;
 
 export const LANDSCAPING_NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Преимущества', href: '#why-us', number: '01' },
-  { label: 'Услуги и цены', href: '#services', number: '02' },
-  { label: 'До / После', href: '#before-after', number: '03' },
-  { label: 'Работы', href: '#works', number: '04' },
-  { label: 'Отзывы', href: '#reviews', number: '05' },
-  { label: 'Вопросы', href: '#faq', number: '06' },
+  { label: 'Услуги', href: '#services', number: '01' },
+  { label: 'Наши работы', href: '#works', number: '02' },
+  { label: 'Отзывы', href: '#reviews', number: '03' },
+  { label: 'О компании', href: '#about', number: '04' },
 ] as const;
 
 export const LANDSCAPING_HERO_TAGS: readonly LandscapingTag[] = [

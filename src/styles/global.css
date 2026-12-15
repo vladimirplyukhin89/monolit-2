@@ -140,9 +140,18 @@ html[data-theme="light"] .editorial-bg-scrim-light {
     background-color: var(--color-bg-primary);
     color: var(--color-text-primary);
     scroll-behavior: smooth;
+    /* Телефон: шапка h-16. 4.5rem чуть выше неё, без наезда на заголовок. */
+    scroll-padding-top: 4.5rem;
     max-width: 100%;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* С sm шапка становится h-20 плюс нижняя граница. Отступ один: scroll-margin сверху не добавляем. */
+  @media (min-width: 640px) {
+    html {
+      scroll-padding-top: calc(5rem + 1px);
+    }
   }
 
   body {

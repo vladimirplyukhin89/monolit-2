@@ -237,3 +237,92 @@ export const BEFORE_AFTER_SHOWCASE: BeforeAfterCaseData = {
     'Та же квартира в ЖК «Речной порт» после комплексного дизайнерского ремонта под ключ',
   ctaLabel: 'Хочу такой же результат',
 } as const;
+
+export interface RepairReview {
+  readonly id: string;
+  readonly author: string;
+  readonly location: string;
+  readonly service: string;
+  readonly date: string;
+  readonly source: string;
+  readonly rating: number;
+  readonly quote: string;
+  readonly resultNote: string;
+  readonly imageKey: PortfolioImageKey;
+  readonly imageAlt: string;
+}
+
+export const REPAIR_REVIEWS: readonly RepairReview[] = [
+  {
+    id: 'review-evropeysky',
+    author: 'Анна и Дмитрий',
+    location: 'ЖК «Европейский», Тюмень',
+    service: 'Дизайн-проект + под ключ · 86 м²',
+    date: 'Октябрь 2025',
+    source: 'Отзыв владельцев',
+    rating: 5,
+    quote:
+      'Вечером включаем только камин и подвесы над столом — квартира ощущается как тихий бутик-отель, из которого не хочется уезжать.',
+    resultNote: 'Сдали объект на 4 дня раньше графика',
+    imageKey: 'design-1',
+    imageAlt:
+      'Гостиная-столовая в ЖК «Европейский» после ремонта под ключ',
+  },
+  {
+    id: 'review-ayvazovsky',
+    author: 'Екатерина С.',
+    location: 'ЖК «Айвазовский City», Тюмень',
+    service: 'Пакет «Всё включено» · 68 м²',
+    date: 'Август 2025',
+    source: 'Отзыв владельцев',
+    rating: 5,
+    quote:
+      'Самое ценное — итоговая смета совпала с расчётом до рубля, а кухня встала в нишу с зазором буквально в два миллиметра.',
+    resultNote: 'Итоговая смета совпала с расчётом',
+    imageKey: 'design-2',
+    imageAlt:
+      'Кухня в ЖК «Айвазовский City» после ремонта в пакете «Всё включено»',
+  },
+  {
+    id: 'review-serdtse-sibiri',
+    author: 'Максим В.',
+    location: 'ЖК «Сердце Сибири», Тюмень',
+    service: 'Ремонт под ключ · 54 м²',
+    date: 'Июнь 2025',
+    source: 'Отзыв владельцев',
+    rating: 5,
+    quote:
+      'Поразил уровень аккуратности на стыках плитки и латунных профилей — всё выглядит цельно, а внутри шкафа идеальный порядок в трубах.',
+    resultNote: 'Скрытые работы приняты по фотоотчётам и опрессовке',
+    imageKey: 'design-3',
+    imageAlt: 'Санузел в ЖК «Сердце Сибири» после ремонта под ключ',
+  },
+  {
+    id: 'review-novin',
+    author: 'Олег и Мария',
+    location: 'Квартал «Новин», Тюмень',
+    service: 'Дизайн-проект + авторский надзор · 102 м²',
+    date: 'Март 2026',
+    source: 'Отзыв владельцев',
+    rating: 5,
+    quote:
+      'Переживали, что тёмный камень визуально уменьшит комнату, но благодаря скрытому парящему свету пространство получилось глубоким и очень спокойным.',
+    resultNote: 'Приёмка прошла с первого визита',
+    imageKey: 'design-4',
+    imageAlt: 'Мастер-санузел в квартале «Новин» после авторского надзора',
+  },
+  {
+    id: 'review-zvezdny',
+    author: 'Ирина Н.',
+    location: 'ЖК «Звёздный», Тюмень',
+    service: 'Ремонт под ключ · 74 м²',
+    date: 'Ноябрь 2025',
+    source: 'Отзыв владельцев',
+    rating: 5,
+    quote:
+      'Мы практически не ездили на стройку — раз в неделю получали подробный видеоотчёт и спокойно выбирали только текстиль.',
+    resultNote: 'Квартиру передали в день из договора',
+    imageKey: 'design-5',
+    imageAlt: 'Гостиная в ЖК «Звёздный» после ремонта под ключ',
+  },
+] as const;

@@ -134,12 +134,10 @@ export const DIRECTION_PAGES: readonly PageSwitchItem[] = [
 ] as const;
 
 export const MAIN_NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Цены и услуги', href: '/remont#services', number: '01' },
-  { label: 'Портфолио', href: '/remont#portfolio', number: '02' },
-  { label: 'До / После', href: '/remont#before-after', number: '03' },
-  { label: 'Вопросы', href: '/remont#faq', number: '04' },
-  { label: 'Калькулятор', href: '/remont#quiz', number: '05' },
-  { label: 'Контакты', href: '/remont#contacts', number: '06' },
+  { label: 'Услуги', href: '/remont#services', number: '01' },
+  { label: 'Наши работы', href: '/remont#portfolio', number: '02' },
+  { label: 'Отзывы', href: '/remont#reviews', number: '03' },
+  { label: 'О компании', href: '/remont#about', number: '04' },
 ] as const;
 
 export const SECONDARY_NAV_ITEMS: readonly SecondaryNavItem[] = [
