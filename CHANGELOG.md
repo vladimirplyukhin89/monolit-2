@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.29](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.28...v0.0.29) (2026-12-15)
+
+
+### Bug Fixes
+
+* доработка переключения в слайдере и светлее фон в Hero ([ae6b348](https://github.com/vladimirplyukhin89/monolit-2/commit/ae6b348be0ddc6574b1a7b37dc3d50ab965e16a4))
+
 ### [0.0.28](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.27...v0.0.28) (2026-12-15)
 
 
