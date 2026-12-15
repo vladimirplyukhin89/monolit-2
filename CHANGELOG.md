@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.30](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.29...v0.0.30) (2026-12-15)
+
+
+### Features
+
+* добавление лого студии Титры ([f14e80b](https://github.com/vladimirplyukhin89/monolit-2/commit/f14e80b2091c18068ed52df0fa6b24ab84afca20))
+
 ### [0.0.29](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.28...v0.0.29) (2026-12-15)
 
 
