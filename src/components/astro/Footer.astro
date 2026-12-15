@@ -1,5 +1,6 @@
 ---
 import LogoAlt from '../../assets/images/common/logo-alt.svg';
+import FullLogoStudio from '../../assets/images/common/full-logo-studio.svg';
 import OfficeMap from './OfficeMap.astro';
 import SocialLinks from './SocialLinks.astro';
 import {
@@ -53,6 +54,9 @@ const address = COMPANY_CONTACTS.address;
 const requisites = COMPANY_CONTACTS.requisites;
 const signSlogan =
   'СТРОИТЕЛЬСТВО • БЛАГОУСТРОЙСТВО • РЕМОНТ ПОД КЛЮЧ • АСФАЛЬТИРОВАНИЕ • БРУСЧАТКА';
+
+const studioSiteUrl = 'https://титры.online';
+const studioLinkLabel = 'Студия Титры — сайт откроется в новой вкладке';
 ---
 
 {
@@ -134,6 +138,22 @@ const signSlogan =
               class="whitespace-nowrap transition-colors duration-300 hover:text-text-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               {HUB_CONFIG.privacyLink.label}
+            </a>
+            <span
+              aria-hidden="true"
+              class="hidden h-3 w-px bg-border-subtle lg:inline-block"
+            />
+            <a
+              href={studioSiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={studioLinkLabel}
+              class="relative ml-auto inline-block h-3.5 w-[13.5rem] shrink-0 overflow-hidden text-text-secondary transition-colors duration-300 hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent lg:ml-0"
+            >
+              <FullLogoStudio
+                class="absolute top-1/2 left-0 aspect-[216/100] w-full -translate-y-1/2 [&_path]:fill-current [&_rect]:fill-transparent"
+                aria-hidden="true"
+              />
             </a>
           </div>
         </div>
@@ -318,34 +338,49 @@ const signSlogan =
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-            {SITE_CONFIG.legalLinks.map((link) => (
+          <div class="flex flex-wrap items-center justify-end gap-x-6 gap-y-3">
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+              {SITE_CONFIG.legalLinks.map((link) => (
+                <a
+                  href={link.href}
+                  class="transition-colors duration-300 hover:text-text-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                >
+                  {link.label}
+                </a>
+              ))}
+
               <a
-                href={link.href}
-                class="transition-colors duration-300 hover:text-text-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                href="#top"
+                class="inline-flex items-center gap-1.5 text-text-secondary transition-colors duration-300 hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
               >
-                {link.label}
+                <span>Наверх</span>
+                <svg
+                  class="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 19V5" />
+                  <path d="m6 11 6-6 6 6" />
+                </svg>
               </a>
-            ))}
+            </div>
 
             <a
-              href="#top"
-              class="inline-flex items-center gap-1.5 text-text-secondary transition-colors duration-300 hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              href={studioSiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={studioLinkLabel}
+              class="relative inline-block h-3.5 w-[13.5rem] shrink-0 overflow-hidden text-text-secondary transition-colors duration-300 hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
-              <span>Наверх</span>
-              <svg
-                class="h-3.5 w-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+              <FullLogoStudio
+                class="absolute top-1/2 left-0 aspect-[216/100] w-full -translate-y-1/2 [&_path]:fill-current [&_rect]:fill-transparent"
                 aria-hidden="true"
-              >
-                <path d="M12 19V5" />
-                <path d="m6 11 6-6 6 6" />
-              </svg>
+              />
             </a>
           </div>
         </div>
