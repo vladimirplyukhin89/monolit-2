@@ -37,7 +37,6 @@ export interface LeadModalPreset {
   readonly subtitle: string;
   readonly submitLabel: string;
   readonly defaultTopic?: ConsultationTopicId;
-  readonly showQuizLink?: boolean;
 }
 
 export const CONSULTATION_TOPICS: readonly ConsultationTopicOption[] = [
@@ -102,6 +101,9 @@ export const PREFERRED_CONTACT_CHANNELS: readonly PreferredContactChannelOption[
     },
   ] as const;
 
+export const LEAD_FORM_DISCOUNT_NOTE =
+  'Скидка 10% на работы при оставлении заявки с сайта';
+
 export const CONSULTATION_STEPS = [
   {
     number: '01',
@@ -150,14 +152,13 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
       'Подготовим ориентир по стоимости и срокам под вашу планировку, а при необходимости организуем бесплатный выезд инженера на объект.',
     submitLabel: 'Получить расчёт сметы',
     defaultTopic: 'estimate',
-    showQuizLink: true,
   },
   'services-offer': {
-    eyebrow: 'Специальные условия · −5%',
+    eyebrow: 'Специальные условия · −10%',
     titlePrefix: 'Запись на ',
     titleAccent: 'бесплатный выезд',
     subtitle:
-      'Инженер выполнит лазерные замеры, подготовит прозрачную смету за 24 часа и закрепит скидку 5% на комплекс работ на 14 дней.',
+      'Инженер выполнит лазерные замеры, подготовит прозрачную смету за 24 часа и закрепит скидку 10% на комплекс работ на 14 дней.',
     submitLabel: 'Записаться на выезд',
     defaultTopic: 'estimate',
   },
@@ -196,12 +197,12 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     defaultTopic: 'visit-discount',
   },
   'landscaping-offer': {
-    eyebrow: 'Специальные условия · −5%',
+    eyebrow: 'Специальные условия · −10%',
     titlePrefix: 'Выезд на участок и ',
-    titleAccent: 'скидка\u00A05%',
+    titleAccent: 'скидка\u00A010%',
     subtitle:
-      'Инженер выполнит точный замер участка бесплатно, подготовит прозрачную смету и закрепит скидку 5% на комплекс работ при заключении договора.',
-    submitLabel: 'Закрепить скидку 5%',
+      'Инженер выполнит точный замер участка бесплатно, подготовит прозрачную смету и закрепит скидку 10% на комплекс работ при заключении договора.',
+    submitLabel: 'Закрепить скидку 10%',
     defaultTopic: 'visit-discount',
   },
   'landscaping-before-after': {
@@ -235,7 +236,7 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     titlePrefix: 'Заявка на ',
     titleAccent: 'выбранную услугу',
     subtitle:
-      'Название услуги уже стоит в теме заявки. Оставьте контакты — инженер спокойно сориентирует по составу работ, срокам и бюджету.',
+      'Оставьте контакты — инженер спокойно сориентирует по составу работ, срокам и бюджету.',
     submitLabel: 'Отправить заявку',
   },
   'landscaping-service': {
@@ -243,7 +244,7 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     titlePrefix: 'Заявка на ',
     titleAccent: 'выбранную услугу',
     subtitle:
-      'Название услуги уже стоит в теме заявки. Оставьте контакты — специалист сориентирует по технологии, срокам и стоимости работ на участке.',
+      'Оставьте контакты — специалист сориентирует по технологии, срокам и стоимости работ на участке.',
     submitLabel: 'Отправить заявку',
   },
 };

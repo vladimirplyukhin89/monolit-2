@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useStore } from '@nanostores/react';
 import {
+  LEAD_FORM_DISCOUNT_NOTE,
   PREFERRED_CONTACT_CHANNELS,
   getLeadModalPreset,
   getPreferredChannelLabel,
@@ -27,22 +28,18 @@ import {
 
 interface ModalFormState {
   readonly channel: PreferredContactChannelId;
-  readonly subject: string;
   readonly name: string;
   readonly phone: string;
   readonly acceptPrivacy: boolean;
   readonly acceptPersonalData: boolean;
-  readonly acceptNewsletter: boolean;
 }
 
 const INITIAL_MODAL_FORM: ModalFormState = {
   channel: 'phone',
-  subject: '',
   name: '',
   phone: '',
-  acceptPrivacy: false,
-  acceptPersonalData: false,
-  acceptNewsletter: false,
+  acceptPrivacy: true,
+  acceptPersonalData: true,
 };
 
 const CLOSE_TRANSITION_MS = 340;
@@ -118,7 +115,6 @@ export default function LeadModal() {
       const projectComplex = trigger.dataset.leadComplex ?? '';
       const projectTitle = trigger.dataset.leadTitle;
       const projectArea = trigger.dataset.leadArea;
-      const subject = trigger.dataset.leadSubject;
 
       event.preventDefault();
       restoreFocusRef.current = trigger;
@@ -128,7 +124,6 @@ export default function LeadModal() {
         projectComplex,
         projectTitle,
         projectArea,
-        ...(subject ? { subject } : {}),
       });
     };
 
@@ -168,10 +163,7 @@ export default function LeadModal() {
         restoreFocusRef.current = document.activeElement;
       }
 
-      setForm({
-        ...INITIAL_MODAL_FORM,
-        subject: selectedLeadContext.get()?.subject ?? '',
-      });
+      setForm(INITIAL_MODAL_FORM);
       setErrorMessage(null);
       setIsSubmitted(false);
       isMountedRef.current = true;
@@ -339,14 +331,6 @@ export default function LeadModal() {
     }
   };
 
-  const handleJumpToQuiz = (): void => {
-    handleClose();
-    window.setTimeout(() => {
-      const quizEl = document.getElementById('quiz');
-      quizEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
-  };
-
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
 
@@ -405,7 +389,10 @@ export default function LeadModal() {
       >
         {/* Шапка модального окна: кнопка закрытия всегда в зоне большого пальца */}
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border-subtle bg-bg-secondary px-5 py-3 sm:px-7 sm:py-4">
-          <p className="cursor-default text-[11px] uppercase tracking-[0.2em] text-text-muted">
+          <p
+            id={`${modalId}-title`}
+            className="cursor-default text-[11px] uppercase tracking-[0.2em] text-text-muted"
+          >
             {preset.eyebrow}
           </p>
 
@@ -434,19 +421,9 @@ export default function LeadModal() {
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-7">
           {!isSubmitted ? (
             <div key="lead-modal-form" className="animate-fade-in">
-              <h2
-                id={`${modalId}-title`}
-                className="cursor-default text-2xl font-normal leading-[1.18] tracking-tight text-text-primary sm:text-[1.8rem]"
-              >
-                {preset.titlePrefix}
-                <span className="font-serif text-[1.15em] font-medium italic leading-none text-accent md:text-[1.12em] md:leading-[1.15]">
-                  {preset.titleAccent}
-                </span>
-              </h2>
-
               <p
                 id={`${modalId}-description`}
-                className="mt-2.5 cursor-default text-sm leading-relaxed text-text-secondary"
+                className="cursor-default text-sm leading-relaxed text-text-secondary"
               >
                 {preset.subtitle}
               </p>
@@ -473,25 +450,6 @@ export default function LeadModal() {
                 noValidate
                 className="mt-6 space-y-5"
               >
-                {context?.subject !== undefined && (
-                  <div>
-                    <label
-                      htmlFor={`${modalId}-subject`}
-                      className="block cursor-default text-xs uppercase tracking-[0.16em] text-text-muted"
-                    >
-                      Тема заявки
-                    </label>
-                    <input
-                      id={`${modalId}-subject`}
-                      name="subject"
-                      type="text"
-                      readOnly
-                      value={form.subject}
-                      className="mt-2 w-full cursor-default rounded-sm border border-border-accent bg-bg-elevated px-4 py-3 text-base text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
-                    />
-                  </div>
-                )}
-
                 {/* Выбор удобного способа связи */}
                 <div>
                   <span className="block cursor-default text-xs uppercase tracking-[0.16em] text-text-muted">
@@ -589,7 +547,7 @@ export default function LeadModal() {
                   />
                 </div>
 
-                {/* 3 чекбокса согласий (ref-1-nikakih-nervov.md) */}
+                {/* Два обязательных согласия: политика и обработка персональных данных */}
                 <div className="space-y-2.5 pt-1">
                   <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-text-secondary">
                     <input
@@ -643,23 +601,6 @@ export default function LeadModal() {
                     </span>
                   </label>
 
-                  <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-text-muted">
-                    <input
-                      type="checkbox"
-                      checked={form.acceptNewsletter}
-                      onChange={(event) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          acceptNewsletter: event.target.checked,
-                        }))
-                      }
-                      className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
-                    />
-                    <span>
-                      Получать полезные материалы и сезонные предложения
-                      (необязательно)
-                    </span>
-                  </label>
                 </div>
 
                 {errorMessage && (
@@ -670,6 +611,10 @@ export default function LeadModal() {
                     {errorMessage}
                   </p>
                 )}
+
+                <p className="cursor-default border border-border-accent bg-accent-muted px-4 py-3 text-sm leading-relaxed text-text-primary">
+                  {LEAD_FORM_DISCOUNT_NOTE}
+                </p>
 
                 <button
                   type="submit"
@@ -691,18 +636,6 @@ export default function LeadModal() {
                   </svg>
                 </button>
 
-                {preset.showQuizLink && (
-                  <div className="border-t border-border-subtle pt-4 text-center">
-                    <button
-                      type="button"
-                      onClick={handleJumpToQuiz}
-                      className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-text-secondary transition-colors duration-[300ms] ease-[var(--ease-editorial)] hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
-                    >
-                      <span>Или пройти онлайн-калькулятор сметы</span>
-                      <span aria-hidden="true">→</span>
-                    </button>
-                  </div>
-                )}
               </form>
             </div>
           ) : (
@@ -715,10 +648,7 @@ export default function LeadModal() {
                 Заявка принята
               </span>
 
-              <h3
-                id={`${modalId}-title`}
-                className="mt-4 text-2xl font-normal leading-snug tracking-tight text-text-primary"
-              >
+              <h3 className="mt-4 text-2xl font-normal leading-snug tracking-tight text-text-primary">
                 Спасибо, {form.name.trim()}.{' '}
                 <span className="font-serif text-[1.12em] font-medium italic">
                   Мы скоро свяжемся
@@ -737,13 +667,6 @@ export default function LeadModal() {
               {hasProjectContext && projectLabel && (
                 <p className="mt-4 border-t border-border-subtle pt-3.5 text-xs text-text-muted">
                   Ориентир: <span className="text-text-primary">{projectLabel}</span>
-                </p>
-              )}
-
-              {form.subject.trim() && (
-                <p className="mt-4 border-t border-border-subtle pt-3.5 text-xs text-text-muted">
-                  Тема заявки:{' '}
-                  <span className="text-text-primary">{form.subject.trim()}</span>
                 </p>
               )}
 

@@ -143,7 +143,7 @@ export const MAIN_NAV_ITEMS: readonly NavItem[] = [
 export const SECONDARY_NAV_ITEMS: readonly SecondaryNavItem[] = [
   { label: 'Цены и услуги', href: '/remont#services' },
   { label: 'Портфолио объектов', href: '/remont#portfolio' },
-  { label: 'Калькулятор сметы', href: '/remont#quiz' },
+  { label: 'Заявка на расчёт', href: '/remont#contact-form' },
   { label: 'Частые вопросы', href: '/remont#faq' },
   { label: 'Обсудить проект', href: '/remont#contact-form' },
 ] as const;

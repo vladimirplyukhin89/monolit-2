@@ -7,7 +7,6 @@ import Services from '../components/astro/Services.astro';
 import Portfolio from '../components/astro/Portfolio.astro';
 import PageNavigation from '../components/astro/PageNavigation.astro';
 import FaqAccordion from '../components/react/FaqAccordion';
-import QuizCalculator from '../components/react/QuizCalculator';
 import TabbedGallery, { type GalleryTab } from '../components/react/TabbedGallery';
 import ConsultationSection from '../components/react/ConsultationSection';
 import SocialLinks from '../components/astro/SocialLinks.astro';
@@ -237,38 +236,7 @@ const reviewGalleryTabs: readonly GalleryTab[] = [
     </div>
   </section>
 
-  <!-- Интерактивный Квиз-калькулятор («Рассчитаем стоимость работ» — React client:visible) -->
-  <section
-    id="quiz"
-    class="border-b border-border-subtle bg-bg-primary py-14 sm:py-16 xl:py-20"
-  >
-    <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-      <div class="flex flex-col justify-between gap-6 border-b border-border-subtle pb-10 lg:flex-row lg:items-end lg:pb-12">
-        <div class="reveal max-w-2xl">
-          <p class="mb-4 cursor-default text-xs uppercase tracking-[0.22em] text-text-muted">
-            Калькулятор сметы · Онлайн-расчёт
-          </p>
-          <h2 class="text-3xl font-normal leading-[1.12] tracking-tight text-text-primary sm:text-4xl lg:text-5xl">
-            Рассчитаем{' '}
-            <span class="font-serif text-[1.15em] font-medium italic leading-none text-accent md:text-[1.12em] md:leading-[1.15]">
-              стоимость работ
-            </span>
-          </h2>
-        </div>
-
-        <p class="reveal reveal-delay-100 max-w-md text-sm leading-relaxed text-text-secondary sm:text-base">
-          Ответьте на несколько вопросов о вашем объекте — покажем ориентировочную ставку за м²,
-          срок реализации и закрепим условия под вашу планировку.
-        </p>
-      </div>
-
-      <div class="mt-12 lg:mt-14">
-        <QuizCalculator client:visible />
-      </div>
-    </div>
-  </section>
-
-  <!-- Блок спокойной формы обратной связи («Начнём с разговора» — React client:visible) -->
+  <!-- Единая форма обратной связи перед контактами -->
   <ConsultationSection client:visible>
     <SocialLinks ariaLabel="Быстрая связь и мессенджеры" />
   </ConsultationSection>

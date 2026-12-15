@@ -17,7 +17,6 @@ import {
   LANDSCAPING_ABOUT_DATA,
   LANDSCAPING_BEFORE_AFTER,
   LANDSCAPING_CONSULTATION_STEPS,
-  LANDSCAPING_CONSULTATION_TOPICS,
   LANDSCAPING_CONTACT_CHANNELS,
   LANDSCAPING_CONTACTS,
   LANDSCAPING_FAQ_ITEMS,
@@ -261,6 +260,70 @@ const landscapingConsultationContactInfo = {
         leadSource="landscaping-service"
         priceClass="text-base"
       />
+
+      <!-- Спокойная акцентная плашка: сама плашка статична, кликабельна только кнопка -->
+      <aside
+        id="offer"
+        aria-labelledby="landscaping-offer-title"
+        class="reveal mt-12 cursor-default border border-border-accent bg-bg-elevated p-7 sm:p-10 lg:mt-16 lg:p-12"
+      >
+        <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-center lg:gap-12">
+          <div class="max-w-2xl">
+            <span class="inline-flex cursor-default items-center bg-accent-muted px-3 py-1.5 text-[11px] font-medium uppercase leading-none tracking-[0.18em] text-accent select-none">
+              {LANDSCAPING_OFFER.badge}
+            </span>
+
+            <h3
+              id="landscaping-offer-title"
+              class="mt-5 text-2xl font-normal leading-[1.18] tracking-tight text-text-primary sm:text-3xl"
+            >
+              {LANDSCAPING_OFFER.titlePrefix}
+              <span class="font-serif text-[1.15em] font-medium italic leading-none text-accent md:text-[1.12em] md:leading-[1.15]">
+                {LANDSCAPING_OFFER.titleAccent}
+              </span>
+            </h3>
+
+            <p class="mt-3.5 text-sm leading-relaxed text-text-secondary sm:text-base">
+              {LANDSCAPING_OFFER.description}
+            </p>
+
+            <ul class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs text-text-muted">
+              {LANDSCAPING_OFFER.highlights.map((item) => (
+                <li class="inline-flex cursor-default items-center gap-2">
+                  <span class="h-1 w-1 rounded-full bg-accent" aria-hidden="true"></span>
+                  <span>{item.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="flex shrink-0 flex-col items-start gap-3 lg:items-end">
+            <a
+              href={LANDSCAPING_OFFER.ctaHref}
+              data-lead-trigger="landscaping-offer"
+              class="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-sm bg-accent px-7 py-4 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-elevated"
+            >
+              <span>{LANDSCAPING_OFFER.ctaLabel}</span>
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </a>
+            <p class="cursor-default text-xs text-text-muted">
+              {LANDSCAPING_OFFER.note}
+            </p>
+          </div>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -404,7 +467,7 @@ const landscapingConsultationContactInfo = {
     </div>
   </section>
 
-  <!-- 06. ПРЯМЫЕ ПОСТАВКИ МАТЕРИАЛОВ + АКЦЕНТНАЯ ПЛАШКА «ВЫЕЗД И СКИДКА 5%» -->
+  <!-- 06. ПРЯМЫЕ ПОСТАВКИ МАТЕРИАЛОВ -->
   <section
     id="materials"
     class="border-b border-border-subtle bg-bg-primary py-14 sm:py-16 xl:py-20"
@@ -471,70 +534,6 @@ const landscapingConsultationContactInfo = {
           </div>
         </div>
       </div>
-
-      <!-- Спокойная акцентная плашка со скидкой 5%: плашка строго статична, кликабельна только кнопка -->
-      <aside
-        id="offer"
-        aria-labelledby="landscaping-offer-title"
-        class="reveal mt-16 cursor-default border border-border-accent bg-bg-elevated p-7 sm:p-10 lg:mt-20 lg:p-12"
-      >
-        <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-center lg:gap-12">
-          <div class="max-w-2xl">
-            <span class="inline-flex cursor-default items-center bg-accent-muted px-3 py-1.5 text-[11px] font-medium uppercase leading-none tracking-[0.18em] text-accent select-none">
-              {LANDSCAPING_OFFER.badge}
-            </span>
-
-            <h3
-              id="landscaping-offer-title"
-              class="mt-5 text-2xl font-normal leading-[1.18] tracking-tight text-text-primary sm:text-3xl"
-            >
-              {LANDSCAPING_OFFER.titlePrefix}
-              <span class="font-serif text-[1.15em] font-medium italic leading-none text-accent md:text-[1.12em] md:leading-[1.15]">
-                {LANDSCAPING_OFFER.titleAccent}
-              </span>
-            </h3>
-
-            <p class="mt-3.5 text-sm leading-relaxed text-text-secondary sm:text-base">
-              {LANDSCAPING_OFFER.description}
-            </p>
-
-            <ul class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs text-text-muted">
-              {LANDSCAPING_OFFER.highlights.map((item) => (
-                <li class="inline-flex cursor-default items-center gap-2">
-                  <span class="h-1 w-1 rounded-full bg-accent" aria-hidden="true"></span>
-                  <span>{item.label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div class="flex shrink-0 flex-col items-start gap-3 lg:items-end">
-            <a
-              href={LANDSCAPING_OFFER.ctaHref}
-              data-lead-trigger="landscaping-offer"
-              class="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-sm bg-accent px-7 py-4 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-elevated"
-            >
-              <span>{LANDSCAPING_OFFER.ctaLabel}</span>
-              <svg
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14" />
-                <path d="m13 6 6 6-6 6" />
-              </svg>
-            </a>
-            <p class="cursor-default text-xs text-text-muted">
-              {LANDSCAPING_OFFER.note}
-            </p>
-          </div>
-        </div>
-      </aside>
     </div>
   </section>
 
@@ -692,15 +691,9 @@ const landscapingConsultationContactInfo = {
   <ConsultationSection
     client:visible
     eyebrow="Диалог с инженером · Без навязчивых звонков"
-    titlePrefix="Обсудим "
-    titleAccent="ваш\u00A0участок"
     description="Оставьте заявку — спокойно разберём задачу, подскажем оптимальную технологию основания под ваш грунт, рассчитаем ориентир бюджета и согласуем бесплатный выезд."
     steps={LANDSCAPING_CONSULTATION_STEPS}
-    topics={LANDSCAPING_CONSULTATION_TOPICS}
-    defaultTopicId="paving"
     channels={LANDSCAPING_CONTACT_CHANNELS}
-    notePlaceholder="Например: КП «Комарово», парковка и дорожки ~160 м², хотим начать в мае"
-    newsletterLabel="Получать сезонные предложения по благоустройству (необязательно)"
     contactInfo={landscapingConsultationContactInfo}
     leadSource="landscaping-footer-cta"
   >

@@ -33,9 +33,9 @@ export default function FaqAccordion({
   asideDescription = 'Собрали честные ответы на вопросы о смете, сроках, закупках и приёмке этапов. Если у вас нестандартная планировка или особые требования — разберём их на консультации.',
   asideSpecs = DEFAULT_ASIDE_SPECS,
   ctaLabel = 'Рассчитать стоимость',
-  ctaHref = '/remont#quiz',
+  ctaHref = '/remont#contact-form',
   ctaLeadTrigger,
-  ctaNote = 'Предварительный расчёт займёт меньше минуты',
+  ctaNote = 'Ответим в течение 15 минут в рабочее время',
 }: FaqAccordionProps) {
   const baseId = useId();
   const [openId, setOpenId] = useState<string | null>(defaultOpenId);
