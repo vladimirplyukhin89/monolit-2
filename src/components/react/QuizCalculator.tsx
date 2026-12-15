@@ -1131,7 +1131,7 @@ export default function QuizCalculator() {
           <div className="mt-8 border-t border-border-subtle pt-5">
             <p className="text-xs leading-relaxed text-text-muted">
               Бесплатный выезд инженера и фиксированная смета за 24 часа — при заключении
-              договора в течение 14 дней действует скидка 5%.
+              договора в течение 14 дней действует скидка 10%.
             </p>
           </div>
         </aside>
