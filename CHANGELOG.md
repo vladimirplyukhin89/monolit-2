@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.32](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.31...v0.0.32) (2026-12-22)
+
+
+### Bug Fixes
+
+* внесены правки по UI от заказчика ([2ce7f1e](https://github.com/vladimirplyukhin89/monolit-2/commit/2ce7f1e6372ec13b0258b5f19c03868515105197))
+
 ### [0.0.31](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.30...v0.0.31) (2026-12-22)
 
 
