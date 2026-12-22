@@ -1,0 +1,90 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/astro/Breadcrumbs.astro';
+import { PAGE_META, SITE } from '../data/site';
+---
+
+<Layout
+  title={PAGE_META.privacy.title}
+  description={PAGE_META.privacy.description}
+  currentPath={PAGE_META.privacy.path}
+>
+  <article class="border-b border-border-subtle bg-bg-primary py-14 sm:py-16 xl:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-8 lg:px-10">
+      <Breadcrumbs
+        currentLabel="Политика конфиденциальности"
+        class="mb-8 [&_a]:text-text-secondary [&_a:hover]:text-text-primary [&_span]:text-text-secondary"
+      />
+
+      <h1 class="text-3xl font-normal leading-[1.14] tracking-tight text-text-primary sm:text-4xl">
+        Политика конфиденциальности
+      </h1>
+
+      <p class="mt-5 text-sm leading-relaxed text-text-secondary sm:text-base">
+        Настоящая политика описывает, как {SITE.name} обрабатывает сведения, которые посетитель
+        оставляет на сайте при заявке, звонке или использовании cookie.
+      </p>
+
+      <div class="mt-10 space-y-8 text-sm leading-relaxed text-text-secondary sm:text-base">
+        <section>
+          <h2 class="text-xl font-normal tracking-tight text-text-primary">Оператор</h2>
+          <p class="mt-3">
+            Оператор: {SITE.legalName} Адрес: {SITE.address}. Телефон:{' '}
+            <a
+              href={SITE.phoneHref}
+              class="text-text-primary underline decoration-border-subtle underline-offset-4 transition-colors duration-300 hover:text-accent"
+            >
+              {SITE.phoneDisplay}
+            </a>
+            . Электронная почта:{' '}
+            <a
+              href={SITE.emailHref}
+              class="text-text-primary underline decoration-border-subtle underline-offset-4 transition-colors duration-300 hover:text-accent"
+            >
+              {SITE.email}
+            </a>
+            .
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-normal tracking-tight text-text-primary">Какие данные собираем</h2>
+          <p class="mt-3">
+            Через формы заявки мы получаем имя, телефон и выбранный способ связи. Технические cookie
+            нужны для стабильной работы сайта. Аналитические cookie включаются только после согласия
+            в баннере.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-normal tracking-tight text-text-primary">Зачем используем сведения</h2>
+          <p class="mt-3">
+            Данные нужны, чтобы связаться по заявке, подготовить расчёт ремонта или благоустройства
+            и ответить на вопросы по объекту в Тюмени и области. Мы не продаём контакты третьим лицам.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-normal tracking-tight text-text-primary">Как отозвать согласие</h2>
+          <p class="mt-3">
+            Чтобы уточнить состав сведений или отозвать согласие, напишите на{' '}
+            <a
+              href={SITE.emailHref}
+              class="text-text-primary underline decoration-border-subtle underline-offset-4 transition-colors duration-300 hover:text-accent"
+            >
+              {SITE.email}
+            </a>
+            {' '}или позвоните по номеру{' '}
+            <a
+              href={SITE.phoneHref}
+              class="text-text-primary underline decoration-border-subtle underline-offset-4 transition-colors duration-300 hover:text-accent"
+            >
+              {SITE.phoneDisplay}
+            </a>
+            .
+          </p>
+        </section>
+      </div>
+    </div>
+  </article>
+</Layout>

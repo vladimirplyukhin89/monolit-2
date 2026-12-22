@@ -337,7 +337,7 @@ export default function ConsultationSection({
                       <span>
                         Согласен с{' '}
                         <a
-                          href="/privacy"
+                          href="/privacy/"
                           className="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
                         >
                           политикой конфиденциальности
@@ -363,7 +363,7 @@ export default function ConsultationSection({
                       <span>
                         Даю{' '}
                         <a
-                          href="/personal-data"
+                          href="/personal-data/"
                           className="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
                         >
                           согласие на обработку персональных данных

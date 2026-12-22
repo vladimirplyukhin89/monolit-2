@@ -61,7 +61,9 @@ const fallbackImage =
     : null;
 
 const showBreadcrumbs =
-  Boolean(breadcrumbCurrent) && Astro.url.pathname !== '/';
+  Boolean(breadcrumbCurrent) &&
+  Astro.url.pathname !== '/' &&
+  Astro.url.pathname !== '';
 ---
 
 <section

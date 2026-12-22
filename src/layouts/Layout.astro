@@ -4,7 +4,9 @@ import Header from '../components/astro/Header.astro';
 import Footer from '../components/astro/Footer.astro';
 import LeadModal from '../components/react/LeadModal';
 import CookieBanner from '../components/react/CookieBanner';
+import { SITE } from '../data/site';
 import { SITE_CONFIG } from '../data/navigation';
+import { absoluteUrl, buildJsonLdGraph } from '../utils/jsonld';
 
 export interface Props {
   title?: string;
@@ -13,6 +15,7 @@ export interface Props {
   showHeader?: boolean;
   showFooter?: boolean;
   compact?: boolean;
+  ogImage?: string;
 }
 
 const {
@@ -22,10 +25,27 @@ const {
   showHeader = true,
   showFooter = true,
   compact = false,
+  ogImage,
 } = Astro.props;
 
-const ogImageUrl = new URL('/og-image.jpg', Astro.site ?? Astro.url).href;
-const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href;
+const siteBase = Astro.site ?? Astro.url;
+const pathname = currentPath.endsWith('/') || currentPath === '/'
+  ? currentPath
+  : `${currentPath}/`;
+const canonicalUrl = absoluteUrl(pathname === '' ? '/' : pathname, siteBase);
+
+function resolveOgImageUrl(value: string | undefined, base: URL | string): string {
+  const source = value?.trim() || SITE.ogImage.path;
+
+  if (/^https?:\/\//i.test(source)) {
+    return source;
+  }
+
+  return absoluteUrl(source, base);
+}
+
+const resolvedOgImage = resolveOgImageUrl(ogImage, siteBase);
+const jsonLd = buildJsonLdGraph(pathname, canonicalUrl);
 ---
 
 <!doctype html>
@@ -38,22 +58,27 @@ const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astr
     />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#09090B" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ru_RU" />
-    <meta property="og:site_name" content={SITE_CONFIG.brandName} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={pageUrl} />
-    <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1280" />
-    <meta property="og:image:height" content="305" />
-    <meta property="og:image:alt" content={`${SITE_CONFIG.brandName} — строительство, ремонт под ключ и благоустройство`} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:image:type" content={SITE.ogImage.type} />
+    <meta property="og:image:width" content={String(SITE.ogImage.width)} />
+    <meta property="og:image:height" content={String(SITE.ogImage.height)} />
+    <meta property="og:image:alt" content={SITE.ogImage.alt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+    <meta name="twitter:image:alt" content={SITE.ogImage.alt} />
     <title>{title}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
     <!-- Шрифтовая пара: Manrope + Cormorant Garamond -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

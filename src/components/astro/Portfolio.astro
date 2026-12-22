@@ -477,10 +477,13 @@ const remainingCount = Math.max(
 
     <div class="p-5 sm:p-7 lg:p-8">
       <div class="relative aspect-[16/9] w-full overflow-hidden border border-border-subtle bg-bg-primary">
+        {/* JS-лайтбокс: src подставляется после открытия карточки, контейнер держит aspect-[16/9]. */}
         <img
           data-detail-image
           src=""
           alt=""
+          width="1280"
+          height="720"
           class="h-full w-full object-cover object-center"
         />
       </div>

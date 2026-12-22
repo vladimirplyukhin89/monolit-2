@@ -119,6 +119,8 @@ function GalleryPhotoFrame({
                 <img
                   src={slide.imageSrc}
                   alt={slide.imageAlt ?? slide.title}
+                  width={1280}
+                  height={800}
                   loading="lazy"
                   decoding="async"
                   className="h-full w-full object-cover object-center"

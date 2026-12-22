@@ -1,0 +1,76 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/astro/Breadcrumbs.astro';
+import { PAGE_META, SITE } from '../data/site';
+---
+
+<Layout
+  title={PAGE_META.personalData.title}
+  description={PAGE_META.personalData.description}
+  currentPath={PAGE_META.personalData.path}
+>
+  <article class="border-b border-border-subtle bg-bg-primary py-14 sm:py-16 xl:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-8 lg:px-10">
+      <Breadcrumbs
+        currentLabel="Согласие на обработку данных"
+        class="mb-8 [&_a]:text-text-secondary [&_a:hover]:text-text-primary [&_span]:text-text-secondary"
+      />
+
+      <h1 class="text-3xl font-normal leading-[1.14] tracking-tight text-text-primary sm:text-4xl">
+        Согласие на обработку персональных данных
+      </h1>
+
+      <p class="mt-5 text-sm leading-relaxed text-text-secondary sm:text-base">
+        Отправляя заявку на сайте {SITE.name}, вы подтверждаете согласие на обработку указанных
+        сведений оператором {SITE.legalName}
+      </p>
+
+      <div class="mt-10 space-y-8 text-sm leading-relaxed text-text-secondary sm:text-base">
+        <section>
+          <h2 class="text-xl font-normal tracking-tight text-text-primary">Состав данных</h2>
+          <p class="mt-3">
+            Имя, номер телефона, выбранный канал связи и сведения об объекте, которые вы сами
+            указываете в форме или сообщаете при разговоре.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-normal tracking-tight text-text-primary">Цели обработки</h2>
+          <p class="mt-3">
+            Обратная связь по заявке, расчёт стоимости ремонта квартир или благоустройства участка,
+            согласование выезда специалиста в Тюмени и области.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-normal tracking-tight text-text-primary">Срок и отзыв</h2>
+          <p class="mt-3">
+            Согласие действует до достижения целей обработки или до отзыва. Отозвать его можно
+            письмом на{' '}
+            <a
+              href={SITE.emailHref}
+              class="text-text-primary underline decoration-border-subtle underline-offset-4 transition-colors duration-300 hover:text-accent"
+            >
+              {SITE.email}
+            </a>
+            {' '}либо по телефону{' '}
+            <a
+              href={SITE.phoneHref}
+              class="text-text-primary underline decoration-border-subtle underline-offset-4 transition-colors duration-300 hover:text-accent"
+            >
+              {SITE.phoneDisplay}
+            </a>
+            . Подробности — в{' '}
+            <a
+              href={PAGE_META.privacy.path}
+              class="text-text-primary underline decoration-border-subtle underline-offset-4 transition-colors duration-300 hover:text-accent"
+            >
+              политике конфиденциальности
+            </a>
+            .
+          </p>
+        </section>
+      </div>
+    </div>
+  </article>
+</Layout>

@@ -177,7 +177,7 @@ export default function CookieBanner() {
             Используем технические cookie для стабильной работы сайта и
             аналитику — чтобы улучшать сервис. Подробнее в{' '}
             <a
-              href="/privacy"
+              href="/privacy/"
               className="text-text-primary underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-accent"
             >
               политике конфиденциальности

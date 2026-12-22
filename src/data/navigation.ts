@@ -1,3 +1,5 @@
+import { PAGE_META, SITE } from './site';
+
 export interface NavItem {
   readonly label: string;
   readonly href: string;
@@ -121,39 +123,39 @@ export const DIRECTION_PAGES: readonly PageSwitchItem[] = [
     id: 'repair',
     label: 'Ремонт квартир',
     shortLabel: 'Ремонт',
-    href: '/remont',
+    href: '/remont/',
     description: 'Дизайн-проекты и комплексный ремонт квартир под ключ',
   },
   {
     id: 'landscaping',
     label: 'Благоустройство',
     shortLabel: 'Благоустройство',
-    href: '/blagoustrojstvo',
+    href: '/blagoustrojstvo/',
     description: 'Асфальтирование, брусчатка, отмостка и дренаж участков',
   },
 ] as const;
 
 export const MAIN_NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Услуги', href: '/remont#services', number: '01' },
-  { label: 'Наши работы', href: '/remont#portfolio', number: '02' },
-  { label: 'Отзывы', href: '/remont#reviews', number: '03' },
-  { label: 'О компании', href: '/remont#about', number: '04' },
+  { label: 'Услуги', href: '/remont/#services', number: '01' },
+  { label: 'Наши работы', href: '/remont/#portfolio', number: '02' },
+  { label: 'Отзывы', href: '/remont/#reviews', number: '03' },
+  { label: 'О компании', href: '/remont/#about', number: '04' },
 ] as const;
 
 export const SECONDARY_NAV_ITEMS: readonly SecondaryNavItem[] = [
-  { label: 'Цены и услуги', href: '/remont#services' },
-  { label: 'Портфолио объектов', href: '/remont#portfolio' },
-  { label: 'Заявка на расчёт', href: '/remont#contact-form' },
-  { label: 'Частые вопросы', href: '/remont#faq' },
-  { label: 'Обсудить проект', href: '/remont#contact-form' },
+  { label: 'Цены и услуги', href: '/remont/#services' },
+  { label: 'Портфолио объектов', href: '/remont/#portfolio' },
+  { label: 'Заявка на расчёт', href: '/remont/#contact-form' },
+  { label: 'Частые вопросы', href: '/remont/#faq' },
+  { label: 'Обсудить проект', href: '/remont/#contact-form' },
 ] as const;
 
 export const COMPANY_SOCIAL_LINKS: CompanySocialLinksConfig = {
-  phoneHref: 'tel:+79199507722',
-  emailHref: 'mailto:monolittmn@mail.ru',
-  telegramHref: 'https://t.me/+79199507722',
-  whatsappHref: 'https://wa.me/79199507722',
-  maxHref: 'https://max.ru',
+  phoneHref: SITE.phoneHref,
+  emailHref: SITE.emailHref,
+  telegramHref: SITE.messengers.telegramHref,
+  whatsappHref: SITE.messengers.whatsappHref,
+  maxHref: SITE.messengers.maxHref,
 } as const;
 
 export const MESSENGER_LINKS: readonly MessengerLink[] = [
@@ -178,30 +180,24 @@ export const MESSENGER_LINKS: readonly MessengerLink[] = [
 ] as const;
 
 export const COMPANY_CONTACTS: CompanyContacts = {
-  brandName: 'МОНОЛИТ',
-  phoneDisplay: '8 (919) 950-77-22',
-  phoneHref: COMPANY_SOCIAL_LINKS.phoneHref,
-  email: 'monolittmn@mail.ru',
-  emailHref: COMPANY_SOCIAL_LINKS.emailHref,
-  address: 'г. Тюмень, ул. Депутатская, 129',
-  requisites: 'ИП Ерамасов В.Н. · ИНН 723011554086 · ОГРНИП 323723200019722',
-  schedule: [
-    { days: 'Пн — Пт', hours: '08:00 — 20:00' },
-    { days: 'Суббота', hours: '09:00 — 18:00' },
-    { days: 'Воскресенье', hours: 'Выезд по записи' },
-  ],
-  scheduleNote: 'Пн — Пт: 08:00 — 20:00 · Сб: 09:00 — 18:00',
-  mapEmbedUrl:
-    'https://yandex.ru/map-widget/v1/?ll=65.548027%2C57.122166&z=16&pt=65.548027%2C57.122166%2Cpm2orm',
-  mapExternalUrl: 'https://yandex.ru/maps/?pt=65.548027,57.122166&z=16&l=map',
+  brandName: SITE.name,
+  phoneDisplay: SITE.phoneDisplay,
+  phoneHref: SITE.phoneHref,
+  email: SITE.email,
+  emailHref: SITE.emailHref,
+  address: SITE.address,
+  requisites: SITE.requisites,
+  schedule: SITE.schedule,
+  scheduleNote: SITE.scheduleNote,
+  mapEmbedUrl: SITE.mapEmbedUrl,
+  mapExternalUrl: SITE.mapExternalUrl,
   messengers: MESSENGER_LINKS,
   socialLinks: COMPANY_SOCIAL_LINKS,
 } as const;
 
 export const HUB_CONFIG: HubConfig = {
-  title: 'МОНОЛИТ — выбор направления в Тюмени: ремонт квартир или благоустройство участков',
-  description:
-    'Два отдельных направления компании МОНОЛИТ в Тюмени с 2021 года. Ремонт квартир: дизайн-проект, черновые и чистовые работы, инженерия. Благоустройство участков: асфальтирование, брусчатка, водоотведение, отмостки.',
+  title: PAGE_META.home.title,
+  description: PAGE_META.home.description,
   subtitle: 'Тюмень · С 2020 года',
   phoneDisplay: COMPANY_CONTACTS.phoneDisplay,
   phoneHref: COMPANY_CONTACTS.phoneHref,
@@ -212,13 +208,13 @@ export const HUB_CONFIG: HubConfig = {
   requisites: COMPANY_CONTACTS.requisites,
   privacyLink: {
     label: 'Политика обработки ПД',
-    href: '/privacy',
+    href: PAGE_META.privacy.path,
   },
   messengers: COMPANY_CONTACTS.messengers,
   cards: [
     {
       id: 'blagoustrojstvo',
-      href: '/blagoustrojstvo',
+      href: '/blagoustrojstvo/',
       eyebrow: '01 · Территория',
       titlePrefix: 'Благоустройство ',
       titleAccent: 'придомовых территорий',
@@ -232,7 +228,7 @@ export const HUB_CONFIG: HubConfig = {
     },
     {
       id: 'remont',
-      href: '/remont',
+      href: '/remont/',
       eyebrow: '02 · Интерьеры',
       titlePrefix: 'Ремонт квартир ',
       titleAccent: 'под\u00A0ключ',
@@ -251,11 +247,10 @@ export const SITE_CONFIG: SiteConfig = {
   ...COMPANY_CONTACTS,
   brandSubtitle: 'Дизайн и ремонт под ключ',
   regionMeta: 'Тюмень · Сезон 2026',
-  defaultTitle: 'МОНОЛИТ — Дизайн-проекты и ремонт квартир под ключ в Тюмени',
-  defaultDescription:
-    'Один договор, одна смета и одна команда для комплексного ремонта и дизайн-проектов квартир и домов под ключ в Тюмени. Фиксированная стоимость и гарантия 2 года.',
+  defaultTitle: PAGE_META.repair.title,
+  defaultDescription: PAGE_META.repair.description,
   legalLinks: [
-    { label: 'Политика конфиденциальности', href: '/privacy' },
-    { label: 'Согласие на обработку ПД', href: '/personal-data' },
+    { label: 'Политика конфиденциальности', href: PAGE_META.privacy.path },
+    { label: 'Согласие на обработку ПД', href: PAGE_META.personalData.path },
   ],
 } as const;

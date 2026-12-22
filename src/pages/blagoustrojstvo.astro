@@ -22,13 +22,13 @@ import {
   LANDSCAPING_FAQ_ITEMS,
   LANDSCAPING_MATERIALS_DATA,
   LANDSCAPING_OFFER,
-  LANDSCAPING_PAGE_META,
   LANDSCAPING_REVIEWS,
   LANDSCAPING_SERVICES,
   LANDSCAPING_TRUST_REASONS,
   LANDSCAPING_WORK_CATEGORIES,
   type LandscapingWorkImageKey,
 } from '../data/landscaping';
+import { PAGE_META } from '../data/site';
 
 const beforeLandscapingImage = getImageAsset('landscaping/before-after/before');
 const afterLandscapingImage = getImageAsset('landscaping/before-after/after');
@@ -149,9 +149,9 @@ const landscapingConsultationContactInfo = {
 ---
 
 <Layout
-  title={LANDSCAPING_PAGE_META.title}
-  description={LANDSCAPING_PAGE_META.description}
-  currentPath="/blagoustrojstvo"
+  title={PAGE_META.landscaping.title}
+  description={PAGE_META.landscaping.description}
+  currentPath={PAGE_META.landscaping.path}
 >
   <!-- 01. HERO -->
   <Hero

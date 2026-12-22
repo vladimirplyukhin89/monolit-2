@@ -12,6 +12,7 @@ import ConsultationSection from '../components/react/ConsultationSection';
 import SocialLinks from '../components/astro/SocialLinks.astro';
 import { REPAIR_ABOUT_DATA } from '../data/home';
 import { COMPANY_CONTACTS } from '../data/navigation';
+import { PAGE_META } from '../data/site';
 import {
   REPAIR_REVIEWS,
   type PortfolioImageKey,
@@ -78,7 +79,11 @@ const reviewGalleryTabs: readonly GalleryTab[] = [
 ];
 ---
 
-<Layout currentPath="/remont">
+<Layout
+  title={PAGE_META.repair.title}
+  description={PAGE_META.repair.description}
+  currentPath={PAGE_META.repair.path}
+>
   <Hero
     breadcrumbCurrent="Ремонт квартир"
     meta="Тюмень · Ремонт и инженерия"

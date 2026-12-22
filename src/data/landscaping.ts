@@ -4,6 +4,7 @@ import {
   type CompanyContacts,
   type NavItem,
 } from './navigation';
+import { PAGE_META } from './site';
 
 export interface LandscapingContacts extends CompanyContacts {
   readonly brandSubtitle: string;
@@ -91,9 +92,8 @@ export interface LandscapingReviewSlideData {
 }
 
 export const LANDSCAPING_PAGE_META = {
-  title: 'МОНОЛИТ — Благоустройство участков под ключ в Тюмени и области',
-  description:
-    'Асфальтирование, укладка брусчатки, установка бордюров, отмостка, дренаж и комплексное благоустройство участков под ключ в Тюмени и области. Выезд инженера и смета бесплатно.',
+  title: PAGE_META.landscaping.title,
+  description: PAGE_META.landscaping.description,
 } as const;
 
 export const LANDSCAPING_CONTACTS: LandscapingContacts = {

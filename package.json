@@ -10,11 +10,13 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "check:seo": "node scripts/check-seo.mjs",
     "astro": "astro",
     "release": "standard-version"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.8",
     "@nanostores/react": "^2.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.0",

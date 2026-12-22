@@ -1,0 +1,28 @@
+---
+description: Постоянный SEO-фундамент — URL со слэшем, метаданные, JSON-LD и Core Web Vitals. Не зависит от макета.
+globs: src/**/*.astro, src/**/*.md, src/**/*.mdx
+alwaysApply: true
+---
+
+# Инженерный фундамент: SEO
+
+Весь этот файл — постоянный фундамент. Новый макет его не отменяет.
+
+Сайт — компания «МОНОЛИТ» в Тюмени: ремонт квартир под ключ и благоустройство участков. В `astro.config.mjs` заданы `site` и `trailingSlash: 'always'`. Контакты, реквизиты, телефон, email, адрес, график, координаты, `priceRange` и OG-image — только из `src/data/site.ts`. Тексты услуг, FAQ, отзывов и цен — из существующих data-модулей (`src/data/home.ts`, `src/data/landscaping.ts`, `src/data/faq.ts`, `src/data/portfolio.ts`), не из вёрстки. Content Collections не используются.
+
+1. **Метаданные.** Каждая страница идёт через основной Layout и передаёт уникальные `title` (до 60 символов), `description` (120–160 символов), `canonical` и Open Graph (`og:title`, `og:description`, `og:url`, `og:image`, `og:type`, `og:locale`, `og:site_name`). Twitter Card — `summary_large_image`. Абсолютные URL строй через `new URL(..., Astro.site ?? Astro.url)`.
+2. **Закрывающий слэш.** Внутренние `<a href="...">` и `canonical` заканчиваются на `/`. Исключения: якорь (`/#contacts` или `/remont/#services` — слэш стоит перед `#`), файл с расширением (`/favicon.svg`, `/og-image.jpg`), `tel:` и `mailto:`. Внешние URL не переписывать. Без слэша Astro отдаёт лишний 301.
+3. **Заголовки.** Ровно один `<h1>`. Иерархия `h1` → `h2` → `h3`. Заголовок не использовать как способ увеличить шрифт.
+4. **Хлебные крошки.** На каждой внутренней странице — видимая навигация и JSON-LD `BreadcrumbList`. Первая крошка — главная (`/`). У каждого `item` абсолютный URL со слэшем. На главной крошки не ставить.
+5. **Изображения.** В `.astro` — `<Image />` из `astro:assets` или `SafeImage.astro`, не сырой `<img>`. У смыслового фото заполненный `alt`, у декоративного — `alt=""`.
+6. **LCP.** Главное изображение Hero на первом экране: `loading="eager"` и `fetchpriority="high"`. Выше сгиба не ставить `loading="lazy"` и не вешать `.reveal` на LCP-блок.
+7. **CLS.** У `<Image />`, `SafeImage` и React-островов с `client:visible` (включая слайдер «До / После» и `TabbedGallery`) заранее задать `aspect-ratio` или фиксированные ширину и высоту контейнера, чтобы блок не прыгал после гидрации.
+8. **Организация.** Один блок `<script type="application/ld+json">` с `@graph` в `src/layouts/Layout.astro`. Базовый тип — `HomeAndConstructionBusiness`. Поля только из `src/data/site.ts`: `name`, `url`, `telephone`, `email`, `address` (`PostalAddress`), `geo` (`GeoCoordinates`), `openingHoursSpecification`, `priceRange`, `image`. Не дублировать литералами в разметке.
+9. **Услуги, FAQ, отзывы.**
+   - `/remont/` — JSON-LD `Service` по `SERVICE_ITEMS`: `name`, `description`, цена из `priceLabel`. Числовую цену ставить только там, где она есть; для «по смете», «входит в пакет», «под бюджет» — описание оффера без фальшивого числа. Для цен за м² указывать единицу измерения. `priceCurrency: "RUB"`.
+   - `/blagoustrojstvo/` — то же для `LANDSCAPING_SERVICES`.
+   - FAQ (`FAQ_ITEMS`, `LANDSCAPING_FAQ_ITEMS`) — `FAQPage`: вопрос и ответ из data-модуля.
+   - Отзывы (`REPAIR_REVIEWS`, `LANDSCAPING_REVIEWS`) — `AggregateRating` и отдельный `Review` (`author`, `datePublished` в ISO, `reviewBody`, `reviewRating`). Видимую дату на странице не менять.
+   - На `/` достаточно организации, `WebSite` и `WebPage`. FAQ и отзывы двух направлений на одной странице не смешивать.
+10. **Ссылки и коммерция.** Анкор описывает цель перехода. У внешних недоверенных ссылок — `rel="noopener noreferrer"`. Телефоны только кликабельные: `<a href={site.phoneHref}>`, не голый текст. «Подробнее» допустимо только как подпись раскрытия карточки услуги, не как ссылка.
+11. **Острова.** Не ставить `client:load`, если блок не нужен сразу. `client:load` — только для общей `LeadModal`. FAQ, галереи, квиз, консультация и «До / После» — `client:visible`. `CookieBanner` можно оставить `client:only="react"`.
