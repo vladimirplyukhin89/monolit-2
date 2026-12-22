@@ -281,6 +281,14 @@ export function getPreferredChannelLabel(
   return found?.label ?? 'Звонок';
 }
 
+export function isLeadPhoneValid(phone: string): boolean {
+  const digitsOnly = phone.replace(/\D/g, '');
+  if (digitsOnly.length === 11 && (digitsOnly.startsWith('7') || digitsOnly.startsWith('8'))) {
+    return true;
+  }
+  return digitsOnly.length === 10;
+}
+
 export function validateLeadContact(
   name: string,
   phone: string,
@@ -291,9 +299,8 @@ export function validateLeadContact(
     return 'Пожалуйста, укажите ваше имя.';
   }
 
-  const digitsOnly = phone.replace(/\D/g, '');
-  if (digitsOnly.length < 10) {
-    return 'Укажите корректный номер телефона (не менее 10 цифр).';
+  if (!isLeadPhoneValid(phone)) {
+    return 'Укажите корректный номер телефона.';
   }
 
   if (!acceptPrivacy || !acceptPersonalData) {

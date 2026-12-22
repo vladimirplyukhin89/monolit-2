@@ -10,6 +10,8 @@ import {
   type PortfolioImageKey,
 } from '../../data/portfolio';
 import { getImageAsset } from '../../utils/images';
+import { SITE } from '../../data/site';
+import { MESSENGER_LINKS } from '../../data/navigation';
 
 const PORTFOLIO_IMAGE_MAP: Record<PortfolioImageKey, ImageMetadata | null> = {
   'design-1': getImageAsset('remont/portfolio/design-1'),
@@ -628,7 +630,19 @@ const remainingCount = Math.max(
         навязчивых звонков.
       </p>
 
-      <form data-lead-form class="mt-6 space-y-4">
+      <form data-lead-form class="relative mt-6 space-y-4">
+        <div class="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
+          <label for="portfolio-lead-company">Не заполняйте это поле</label>
+          <input
+            id="portfolio-lead-company"
+            name="honeypot"
+            type="text"
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+        <div data-lead-captcha class="h-0 overflow-hidden"></div>
+
         <div>
           <label
             for="portfolio-lead-complex"
@@ -684,21 +698,88 @@ const remainingCount = Math.max(
         <label class="flex cursor-pointer items-start gap-3 pt-1 text-xs leading-relaxed text-text-secondary">
           <input
             type="checkbox"
-            required
+            name="acceptPrivacy"
             class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
           />
           <span>
-            Согласен с политикой конфиденциальности и обработкой персональных данных
+            Согласен с{' '}
+            <a
+              href="/privacy/"
+              class="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
+            >
+              политикой конфиденциальности
+            </a>
           </span>
         </label>
 
+        <label class="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-text-secondary">
+          <input
+            type="checkbox"
+            name="acceptPersonalData"
+            class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
+          />
+          <span>
+            Даю{' '}
+            <a
+              href="/personal-data/"
+              class="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
+            >
+              согласие на обработку персональных данных
+            </a>
+          </span>
+        </label>
+
+        <p
+          data-lead-error
+          role="alert"
+          class="hidden animate-fade-in cursor-default border-l-2 border-accent bg-accent-muted px-3.5 py-2.5 text-xs leading-relaxed text-text-primary"
+        ></p>
+
         <button
           type="submit"
+          data-lead-submit
           class="mt-2 inline-flex w-full cursor-pointer items-center justify-center rounded-sm bg-accent px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary"
         >
           Получить расчёт под мой объект
         </button>
+
+        <p class="cursor-default text-[11px] leading-relaxed text-text-muted" data-lead-captcha-notice>
+          Форма защищена Yandex SmartCaptcha. Сервис обрабатывает технические данные по{' '}
+          <a
+            href="https://yandex.ru/legal/smartcaptcha_notice/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
+          >
+            уведомлению Яндекса
+          </a>
+          .
+        </p>
       </form>
+
+      <div data-lead-fallback class="mt-6 hidden space-y-3 border border-border-subtle bg-bg-elevated px-4 py-3.5">
+        <p class="cursor-default text-sm leading-relaxed text-text-secondary">
+          Онлайн-заявка сейчас недоступна. Позвоните или напишите в мессенджер — данные формы туда не передаются.
+        </p>
+        <a
+          href={SITE.phoneHref}
+          class="inline-flex text-base font-medium text-text-primary transition-colors duration-[300ms] hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+        >
+          {SITE.phoneDisplay}
+        </a>
+        <div class="flex flex-wrap gap-2">
+          {MESSENGER_LINKS.map((messenger) => (
+            <a
+              href={messenger.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center rounded-sm border border-border-subtle bg-bg-primary px-3.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-[300ms] hover:border-border-accent hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            >
+              {messenger.shortLabel}
+            </a>
+          ))}
+        </div>
+      </div>
 
       <div
         data-lead-success
@@ -722,6 +803,22 @@ const remainingCount = Math.max(
 
 <script>
   import { selectedLeadContext } from '../../stores/lead';
+  import { isLeadPhoneValid } from '../../data/lead';
+  import { SITE } from '../../data/site';
+  import {
+    getSmartCaptchaSiteKey,
+    isLeadSendingEnabled,
+    renderInvisibleCaptcha,
+    type InvisibleCaptchaHandle,
+  } from '../../utils/smartCaptcha';
+  import {
+    LEAD_ERROR_CONSENTS,
+    LEAD_ERROR_FIELDS,
+    LEAD_ERROR_SEND,
+    createLeadId,
+    getLeadPagePath,
+    sendLead,
+  } from '../../utils/sendLead';
 
   interface SerializedPortfolioProject {
     id: string;
@@ -911,7 +1008,45 @@ const remainingCount = Math.max(
     const leadDialog = document.getElementById('portfolio-lead-dialog');
     const leadForm = leadDialog?.querySelector<HTMLFormElement>('[data-lead-form]');
     const leadSuccess = leadDialog?.querySelector<HTMLElement>('[data-lead-success]');
+    const leadError = leadDialog?.querySelector<HTMLElement>('[data-lead-error]');
+    const leadFallback = leadDialog?.querySelector<HTMLElement>('[data-lead-fallback]');
+    const leadSubmit = leadDialog?.querySelector<HTMLButtonElement>('[data-lead-submit]');
+    const captchaContainer = leadDialog?.querySelector<HTMLElement>('[data-lead-captcha]');
     const complexInput = document.getElementById('portfolio-lead-complex');
+    const sendingEnabled = isLeadSendingEnabled();
+    let captchaHandle: InvisibleCaptchaHandle | null = null;
+    let portfolioLeadId = createLeadId();
+    let portfolioSubmitting = false;
+    let portfolioTitle = '';
+    let portfolioArea = '';
+    let portfolioComplex = '';
+
+    const showLeadError = (message: string): void => {
+      if (!leadError) {
+        return;
+      }
+      leadError.replaceChildren();
+      leadError.append(document.createTextNode(`${message} `));
+      const phoneLink = document.createElement('a');
+      phoneLink.href = SITE.phoneHref;
+      phoneLink.textContent = SITE.phoneDisplay;
+      phoneLink.className =
+        'font-medium underline decoration-border-subtle underline-offset-4';
+      leadError.append(phoneLink);
+      leadError.classList.remove('hidden');
+    };
+
+    const hideLeadError = (): void => {
+      leadError?.classList.add('hidden');
+      if (leadError) {
+        leadError.textContent = '';
+      }
+    };
+
+    if (!sendingEnabled) {
+      leadForm?.classList.add('hidden');
+      leadFallback?.classList.remove('hidden');
+    }
 
     const openLeadRequest = (
       projectComplex: string,
@@ -926,6 +1061,12 @@ const remainingCount = Math.max(
       };
 
       selectedLeadContext.set(payload);
+      portfolioComplex = projectComplex;
+      portfolioTitle = projectTitle ?? '';
+      portfolioArea = projectArea ?? '';
+      portfolioLeadId = createLeadId();
+      portfolioSubmitting = false;
+      hideLeadError();
 
       const customEvent = new CustomEvent('monolit:lead-open', {
         detail: payload,
@@ -943,7 +1084,13 @@ const remainingCount = Math.max(
           : projectComplex;
       }
 
-      leadForm?.classList.remove('hidden');
+      if (sendingEnabled) {
+        leadForm?.classList.remove('hidden');
+        leadFallback?.classList.add('hidden');
+      } else {
+        leadForm?.classList.add('hidden');
+        leadFallback?.classList.remove('hidden');
+      }
       leadForm?.reset();
       if (complexInput instanceof HTMLInputElement) {
         complexInput.value = projectArea
@@ -999,8 +1146,88 @@ const remainingCount = Math.max(
 
       leadForm?.addEventListener('submit', (event: SubmitEvent) => {
         event.preventDefault();
-        leadForm.classList.add('hidden');
-        leadSuccess?.classList.remove('hidden');
+        if (!sendingEnabled || portfolioSubmitting || !leadForm) {
+          return;
+        }
+
+        const formData = new FormData(leadForm);
+        const name = String(formData.get('name') ?? '');
+        const phone = String(formData.get('phone') ?? '');
+        const honeypot = String(formData.get('honeypot') ?? '');
+        const acceptPrivacy = formData.get('acceptPrivacy') === 'on';
+        const acceptPersonalData = formData.get('acceptPersonalData') === 'on';
+
+        if (name.trim().length < 2 || !isLeadPhoneValid(phone)) {
+          showLeadError(LEAD_ERROR_FIELDS);
+          return;
+        }
+
+        if (!acceptPrivacy || !acceptPersonalData) {
+          showLeadError(LEAD_ERROR_CONSENTS);
+          return;
+        }
+
+        portfolioSubmitting = true;
+        if (leadSubmit) {
+          leadSubmit.disabled = true;
+          leadSubmit.textContent = 'Отправляем…';
+        }
+        hideLeadError();
+
+        void (async () => {
+          try {
+            const sitekey = getSmartCaptchaSiteKey();
+            if (!sitekey || !captchaContainer) {
+              showLeadError(LEAD_ERROR_SEND);
+              return;
+            }
+
+            if (!captchaHandle) {
+              captchaHandle = await renderInvisibleCaptcha(
+                captchaContainer,
+                sitekey,
+              );
+            }
+
+            const token = await captchaHandle.execute();
+            const result = await sendLead(
+              {
+                name,
+                phone,
+                channel: 'phone',
+                acceptPrivacy,
+                acceptPersonalData,
+                source: 'portfolio-want-same',
+                page: getLeadPagePath(),
+                projectComplex: portfolioComplex,
+                projectTitle: portfolioTitle,
+                projectArea: portfolioArea,
+                honeypot,
+                direction: 'repair',
+              },
+              token,
+              portfolioLeadId,
+            );
+
+            if (!result.ok) {
+              showLeadError(result.message);
+              return;
+            }
+
+            leadForm.classList.add('hidden');
+            leadSuccess?.classList.remove('hidden');
+          } catch {
+            showLeadError(LEAD_ERROR_SEND);
+          } finally {
+            captchaHandle?.destroy();
+            captchaHandle = null;
+            portfolioSubmitting = false;
+            if (leadSubmit) {
+              leadSubmit.disabled = false;
+              leadSubmit.textContent = 'Получить расчёт под мой объект';
+            }
+          }
+        })();
       });
     }
   }

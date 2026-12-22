@@ -25,6 +25,22 @@ import {
   selectedLeadContext,
   type LeadRequestContext,
 } from '../../stores/lead';
+import {
+  LeadCaptchaContainer,
+  LeadCaptchaNotice,
+  LeadContactFallback,
+  LeadFormAlert,
+  LeadHoneypotField,
+  isLeadSendingEnabled,
+  useInvisibleLeadCaptcha,
+} from './LeadProtection';
+import {
+  LEAD_ERROR_SEND,
+  canEnableLeadSubmit,
+  createLeadId,
+  getLeadPagePath,
+  sendLead,
+} from '../../utils/sendLead';
 
 interface ModalFormState {
   readonly channel: PreferredContactChannelId;
@@ -38,8 +54,8 @@ const INITIAL_MODAL_FORM: ModalFormState = {
   channel: 'phone',
   name: '',
   phone: '',
-  acceptPrivacy: true,
-  acceptPersonalData: true,
+  acceptPrivacy: false,
+  acceptPersonalData: false,
 };
 
 const CLOSE_TRANSITION_MS = 340;
@@ -68,8 +84,14 @@ export default function LeadModal() {
   const [isMounted, setIsMounted] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [form, setForm] = useState<ModalFormState>(INITIAL_MODAL_FORM);
+  const [honeypot, setHoneypot] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const leadIdRef = useRef<string>(createLeadId());
+  const submittingRef = useRef<boolean>(false);
+  const sendingEnabled = isLeadSendingEnabled();
+  const captcha = useInvisibleLeadCaptcha();
 
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -164,8 +186,13 @@ export default function LeadModal() {
       }
 
       setForm(INITIAL_MODAL_FORM);
+      setHoneypot('');
       setErrorMessage(null);
       setIsSubmitted(false);
+      setIsSubmitting(false);
+      submittingRef.current = false;
+      leadIdRef.current = createLeadId();
+      captcha.destroy();
       isMountedRef.current = true;
       setIsMounted(true);
 
@@ -331,8 +358,12 @@ export default function LeadModal() {
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
+
+    if (!sendingEnabled || submittingRef.current) {
+      return;
+    }
 
     const validationError = validateLeadContact(
       form.name,
@@ -346,8 +377,52 @@ export default function LeadModal() {
       return;
     }
 
+    submittingRef.current = true;
+    setIsSubmitting(true);
     setErrorMessage(null);
-    setIsSubmitted(true);
+
+    try {
+      const token = await captcha.execute();
+      const page = getLeadPagePath();
+      const result = await sendLead(
+        {
+          name: form.name,
+          phone: form.phone,
+          channel: form.channel,
+          acceptPrivacy: form.acceptPrivacy,
+          acceptPersonalData: form.acceptPersonalData,
+          source: context?.source ?? 'hero-cta',
+          page,
+          direction: (context?.source ?? '').startsWith('landscaping-')
+            ? 'landscaping'
+            : page.startsWith('/blagoustrojstvo')
+              ? 'landscaping'
+              : page.startsWith('/remont')
+                ? 'repair'
+                : undefined,
+          projectComplex: context?.projectComplex,
+          projectTitle: context?.projectTitle,
+          projectArea: context?.projectArea,
+          subject: context?.subject,
+          honeypot,
+        },
+        token,
+        leadIdRef.current,
+      );
+
+      if (result.ok) {
+        setIsSubmitted(true);
+        return;
+      }
+
+      setErrorMessage(result.message);
+    } catch {
+      setErrorMessage(LEAD_ERROR_SEND);
+    } finally {
+      captcha.reset();
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   if (!isMounted) {
@@ -363,6 +438,12 @@ export default function LeadModal() {
       ? LANDSCAPING_CONTACT_CHANNELS
       : PREFERRED_CONTACT_CHANNELS;
   const stateAttr = isVisible ? 'open' : 'closed';
+  const canSubmit = canEnableLeadSubmit(
+    form.name,
+    form.phone,
+    form.acceptPrivacy,
+    form.acceptPersonalData,
+  );
   const hasProjectContext = Boolean(context?.projectComplex);
   const projectLabel = context?.projectArea
     ? `${context.projectComplex} · ${context.projectArea}`
@@ -448,8 +529,14 @@ export default function LeadModal() {
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="mt-6 space-y-5"
+                className="relative mt-6 space-y-5"
               >
+                <LeadHoneypotField
+                  id={`${modalId}-company`}
+                  value={honeypot}
+                  onChange={setHoneypot}
+                />
+                <LeadCaptchaContainer containerRef={captcha.containerRef} />
                 {/* Выбор удобного способа связи */}
                 <div>
                   <span className="block cursor-default text-xs uppercase tracking-[0.16em] text-text-muted">
@@ -603,38 +690,43 @@ export default function LeadModal() {
 
                 </div>
 
-                {errorMessage && (
-                  <p
-                    role="alert"
-                    className="animate-fade-in cursor-default border-l-2 border-accent bg-accent-muted px-3.5 py-2.5 text-xs leading-relaxed text-text-primary"
-                  >
-                    {errorMessage}
-                  </p>
-                )}
+                {errorMessage && <LeadFormAlert message={errorMessage} />}
 
                 <p className="cursor-default border border-border-accent bg-accent-muted px-4 py-3 text-sm leading-relaxed text-text-primary">
                   {LEAD_FORM_DISCOUNT_NOTE}
                 </p>
 
-                <button
-                  type="submit"
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-sm bg-accent px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary"
-                >
-                  <span>{preset.submitLabel}</span>
-                  <svg
-                    className="h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14" />
-                    <path d="m13 6 6 6-6 6" />
-                  </svg>
-                </button>
+                {sendingEnabled ? (
+                  <>
+                    <button
+                      type="submit"
+                      disabled={!canSubmit || isSubmitting}
+                      className={`inline-flex w-full items-center justify-center gap-2.5 rounded-sm px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary ${
+                        !canSubmit || isSubmitting
+                          ? 'cursor-not-allowed bg-accent/50'
+                          : 'cursor-pointer bg-accent hover:bg-accent-hover'
+                      }`}
+                    >
+                      <span>{isSubmitting ? 'Отправляем…' : preset.submitLabel}</span>
+                      <svg
+                        className="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14" />
+                        <path d="m13 6 6 6-6 6" />
+                      </svg>
+                    </button>
+                    <LeadCaptchaNotice />
+                  </>
+                ) : (
+                  <LeadContactFallback />
+                )}
 
               </form>
             </div>

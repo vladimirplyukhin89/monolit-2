@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   AREA_MAX,
   AREA_MIN,
@@ -27,6 +27,23 @@ import {
   type UtilitiesStateId,
 } from '../../data/quiz';
 import { selectedLeadContext } from '../../stores/lead';
+import { isLeadPhoneValid, validateLeadContact } from '../../data/lead';
+import {
+  LeadCaptchaContainer,
+  LeadCaptchaNotice,
+  LeadContactFallback,
+  LeadFormAlert,
+  LeadHoneypotField,
+  isLeadSendingEnabled,
+  useInvisibleLeadCaptcha,
+} from './LeadProtection';
+import {
+  LEAD_ERROR_SEND,
+  canEnableLeadSubmit,
+  createLeadId,
+  getLeadPagePath,
+  sendLead,
+} from '../../utils/sendLead';
 
 interface LeadFormState {
   readonly name: string;
@@ -166,8 +183,20 @@ export default function QuizCalculator() {
     String(INITIAL_QUIZ_ANSWERS.area),
   );
   const [leadForm, setLeadForm] = useState<LeadFormState>(INITIAL_LEAD_FORM);
+  const [honeypot, setHoneypot] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const leadIdRef = useRef<string>(createLeadId());
+  const submittingRef = useRef<boolean>(false);
+  const sendingEnabled = isLeadSendingEnabled();
+  const captcha = useInvisibleLeadCaptcha();
+  const canSubmit = canEnableLeadSubmit(
+    leadForm.name,
+    leadForm.phone,
+    leadForm.acceptPrivacy,
+    leadForm.acceptPersonalData,
+  );
 
   const steps = useMemo(
     () => getStepsForService(answers.service),
@@ -329,30 +358,38 @@ export default function QuizCalculator() {
     setStepIndex(0);
     setIsResultStep(false);
     setLeadForm(INITIAL_LEAD_FORM);
+    setHoneypot('');
     setFormError(null);
     setIsSubmitted(false);
+    setIsSubmitting(false);
+    submittingRef.current = false;
+    leadIdRef.current = createLeadId();
+    captcha.reset();
   };
 
-  const handleLeadSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleLeadSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> => {
     event.preventDefault();
 
-    const trimmedName = leadForm.name.trim();
-    const digitsOnly = leadForm.phone.replace(/\D/g, '');
-
-    if (trimmedName.length < 2) {
-      setFormError('Пожалуйста, укажите ваше имя.');
+    if (!sendingEnabled || submittingRef.current) {
       return;
     }
 
-    if (digitsOnly.length < 10) {
-      setFormError('Укажите корректный номер телефона (не менее 10 цифр).');
+    const validationError = validateLeadContact(
+      leadForm.name,
+      leadForm.phone,
+      leadForm.acceptPrivacy,
+      leadForm.acceptPersonalData,
+    );
+
+    if (validationError) {
+      setFormError(validationError);
       return;
     }
 
-    if (!leadForm.acceptPrivacy || !leadForm.acceptPersonalData) {
-      setFormError(
-        'Для отправки расчёта подтвердите согласие с политикой и обработкой персональных данных.',
-      );
+    if (!isLeadPhoneValid(leadForm.phone)) {
+      setFormError('Укажите корректный номер телефона.');
       return;
     }
 
@@ -361,15 +398,56 @@ export default function QuizCalculator() {
     const propertyLabel =
       getOptionLabel(PROPERTY_OPTIONS, answers.property) ?? 'Объект';
 
-    selectedLeadContext.set({
-      source: 'quiz-calculator',
-      projectComplex: `${serviceLabel} · ${propertyLabel}`,
-      projectTitle: `Ориентир от ${formatRubles(estimate.ratePerSqm)}/м²`,
-      projectArea: `${answers.area} м²`,
-    });
-
+    submittingRef.current = true;
+    setIsSubmitting(true);
     setFormError(null);
-    setIsSubmitted(true);
+
+    try {
+      const token = await captcha.execute();
+      const result = await sendLead(
+        {
+          name: leadForm.name,
+          phone: leadForm.phone,
+          channel: leadForm.channel,
+          acceptPrivacy: leadForm.acceptPrivacy,
+          acceptPersonalData: leadForm.acceptPersonalData,
+          source: 'quiz-calculator',
+          page: getLeadPagePath(),
+          projectComplex: `${serviceLabel} · ${propertyLabel}`,
+          projectTitle: `Ориентир от ${formatRubles(estimate.ratePerSqm)}/м²`,
+          projectArea: `${answers.area} м²`,
+          quizService: serviceLabel,
+          quizProperty: propertyLabel,
+          quizArea: `${answers.area} м²`,
+          quizPrice: `от ${formatRubles(estimate.ratePerSqm)}/м²`,
+          acceptNewsletter: leadForm.acceptNewsletter,
+          direction: 'repair',
+          honeypot,
+        },
+        token,
+        leadIdRef.current,
+      );
+
+      if (!result.ok) {
+        setFormError(result.message);
+        return;
+      }
+
+      selectedLeadContext.set({
+        source: 'quiz-calculator',
+        projectComplex: `${serviceLabel} · ${propertyLabel}`,
+        projectTitle: `Ориентир от ${formatRubles(estimate.ratePerSqm)}/м²`,
+        projectArea: `${answers.area} м²`,
+      });
+
+      setIsSubmitted(true);
+    } catch {
+      setFormError(LEAD_ERROR_SEND);
+    } finally {
+      captcha.reset();
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   const summaryRows = useMemo(() => {
@@ -716,8 +794,14 @@ export default function QuizCalculator() {
                 <form
                   onSubmit={handleLeadSubmit}
                   noValidate
-                  className="mt-7 border-t border-border-subtle pt-7"
+                  className="relative mt-7 border-t border-border-subtle pt-7"
                 >
+                  <LeadHoneypotField
+                    id={`${formId}-company`}
+                    value={honeypot}
+                    onChange={setHoneypot}
+                  />
+                  <LeadCaptchaContainer containerRef={captcha.containerRef} />
                   <h3 className="cursor-default text-xl font-normal leading-snug tracking-tight text-text-primary sm:text-2xl">
                     Закрепим расчёт и{' '}
                     <span className="font-serif text-[1.12em] font-medium italic">
@@ -901,12 +985,9 @@ export default function QuizCalculator() {
                   </div>
 
                   {formError && (
-                    <p
-                      role="alert"
-                      className="mt-4 cursor-default border-l-2 border-accent bg-accent-muted px-3.5 py-2.5 text-xs leading-relaxed text-text-primary"
-                    >
-                      {formError}
-                    </p>
+                    <div className="mt-4">
+                      <LeadFormAlert message={formError} />
+                    </div>
                   )}
 
                   <div className="mt-6 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -931,26 +1012,44 @@ export default function QuizCalculator() {
                       <span>Изменить параметры</span>
                     </button>
 
-                    <button
-                      type="submit"
-                      className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-sm bg-accent px-7 py-3.5 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary sm:w-auto"
-                    >
-                      <span>Получить точную смету</span>
-                      <svg
-                        className="h-4 w-4"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
+                    {sendingEnabled ? (
+                      <button
+                        type="submit"
+                        disabled={!canSubmit || isSubmitting}
+                        className={`inline-flex min-h-11 w-full items-center justify-center gap-2.5 rounded-sm px-7 py-3.5 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary sm:w-auto ${
+                          !canSubmit || isSubmitting
+                            ? 'cursor-not-allowed bg-accent/50'
+                            : 'cursor-pointer bg-accent hover:bg-accent-hover'
+                        }`}
                       >
-                        <path d="M5 12h14" />
-                        <path d="m13 6 6 6-6 6" />
-                      </svg>
-                    </button>
+                        <span>
+                          {isSubmitting ? 'Отправляем…' : 'Получить точную смету'}
+                        </span>
+                        <svg
+                          className="h-4 w-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M5 12h14" />
+                          <path d="m13 6 6 6-6 6" />
+                        </svg>
+                      </button>
+                    ) : null}
                   </div>
+                  {sendingEnabled ? (
+                    <div className="mt-3">
+                      <LeadCaptchaNotice />
+                    </div>
+                  ) : (
+                    <div className="mt-4">
+                      <LeadContactFallback />
+                    </div>
+                  )}
                 </form>
               </div>
             )}

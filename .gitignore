@@ -16,6 +16,13 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.env.local
+
+# generated public lead recipient config
+public/api/lead-site.json
+
+# private lead storage if copied locally
+monolit-leads/
 
 # macOS-specific files
 .DS_Store

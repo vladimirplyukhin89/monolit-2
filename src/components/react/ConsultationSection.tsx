@@ -10,6 +10,22 @@ import {
 } from '../../data/lead';
 import { SITE_CONFIG } from '../../data/navigation';
 import { selectedLeadContext } from '../../stores/lead';
+import {
+  LeadCaptchaContainer,
+  LeadCaptchaNotice,
+  LeadContactFallback,
+  LeadFormAlert,
+  LeadHoneypotField,
+  isLeadSendingEnabled,
+  useInvisibleLeadCaptcha,
+} from './LeadProtection';
+import {
+  LEAD_ERROR_SEND,
+  canEnableLeadSubmit,
+  createLeadId,
+  getLeadPagePath,
+  sendLead,
+} from '../../utils/sendLead';
 
 export interface ConsultationStepItem {
   readonly number: string;
@@ -59,8 +75,8 @@ function createInitialForm(): ConsultationFormState {
     channel: 'phone',
     name: '',
     phone: '',
-    acceptPrivacy: true,
-    acceptPersonalData: true,
+    acceptPrivacy: false,
+    acceptPersonalData: false,
   };
 }
 
@@ -76,11 +92,27 @@ export default function ConsultationSection({
   const formId = useId();
   const formCardRef = useRef<HTMLDivElement | null>(null);
   const [form, setForm] = useState<ConsultationFormState>(createInitialForm);
+  const [honeypot, setHoneypot] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const leadIdRef = useRef<string>(createLeadId());
+  const submittingRef = useRef<boolean>(false);
+  const sendingEnabled = isLeadSendingEnabled();
+  const captcha = useInvisibleLeadCaptcha();
+  const canSubmit = canEnableLeadSubmit(
+    form.name,
+    form.phone,
+    form.acceptPrivacy,
+    form.acceptPersonalData,
+  );
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
+
+    if (!sendingEnabled || submittingRef.current) {
+      return;
+    }
 
     const validationError = validateLeadContact(
       form.name,
@@ -94,26 +126,66 @@ export default function ConsultationSection({
       return;
     }
 
-    selectedLeadContext.set({
-      source: leadSource,
-      projectComplex: 'Заявка с сайта',
-    });
-
+    submittingRef.current = true;
+    setIsSubmitting(true);
     setErrorMessage(null);
-    setIsSubmitted(true);
 
-    window.requestAnimationFrame(() => {
-      formCardRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
+    try {
+      const token = await captcha.execute();
+      const result = await sendLead(
+        {
+          name: form.name,
+          phone: form.phone,
+          channel: form.channel,
+          acceptPrivacy: form.acceptPrivacy,
+          acceptPersonalData: form.acceptPersonalData,
+          source: leadSource,
+          page: getLeadPagePath(),
+          direction: leadSource.startsWith('landscaping-')
+            ? 'landscaping'
+            : 'repair',
+          honeypot,
+        },
+        token,
+        leadIdRef.current,
+      );
+
+      if (!result.ok) {
+        setErrorMessage(result.message);
+        return;
+      }
+
+      selectedLeadContext.set({
+        source: leadSource,
+        projectComplex: 'Заявка с сайта',
       });
-    });
+
+      setIsSubmitted(true);
+
+      window.requestAnimationFrame(() => {
+        formCardRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      });
+    } catch {
+      setErrorMessage(LEAD_ERROR_SEND);
+    } finally {
+      captcha.reset();
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = (): void => {
     setForm(createInitialForm());
+    setHoneypot('');
     setErrorMessage(null);
     setIsSubmitted(false);
+    setIsSubmitting(false);
+    submittingRef.current = false;
+    leadIdRef.current = createLeadId();
+    captcha.reset();
   };
 
   return (
@@ -197,8 +269,14 @@ export default function ConsultationSection({
                   key="consultation-form"
                   onSubmit={handleSubmit}
                   noValidate
-                  className="animate-fade-in space-y-7"
+                  className="relative animate-fade-in space-y-7"
                 >
+                  <LeadHoneypotField
+                    id={`${formId}-company`}
+                    value={honeypot}
+                    onChange={setHoneypot}
+                  />
+                  <LeadCaptchaContainer containerRef={captcha.containerRef} />
                   <fieldset className="m-0 border-0 p-0">
                     <legend className="cursor-default text-xs uppercase tracking-[0.18em] text-text-muted">
                       <span className="font-serif text-sm italic normal-case tracking-normal text-accent">
@@ -372,44 +450,48 @@ export default function ConsultationSection({
                     </label>
                   </div>
 
-                  {errorMessage && (
-                    <p
-                      role="alert"
-                      className="animate-fade-in cursor-default border-l-2 border-accent bg-accent-muted px-3.5 py-2.5 text-xs leading-relaxed text-text-primary"
-                    >
-                      {errorMessage}
-                    </p>
-                  )}
+                  {errorMessage && <LeadFormAlert message={errorMessage} />}
 
                   <p className="cursor-default border border-border-accent bg-accent-muted px-4 py-3 text-sm leading-relaxed text-text-primary">
                     {LEAD_FORM_DISCOUNT_NOTE}
                   </p>
 
-                  <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                    <button
-                      type="submit"
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-sm bg-accent px-7 py-4 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary sm:w-auto"
-                    >
-                      <span>Отправить заявку</span>
-                      <svg
-                        className="h-4 w-4"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
+                  {sendingEnabled ? (
+                    <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                      <button
+                        type="submit"
+                        disabled={!canSubmit || isSubmitting}
+                        className={`inline-flex w-full items-center justify-center gap-2.5 rounded-sm px-7 py-4 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary sm:w-auto ${
+                          !canSubmit || isSubmitting
+                            ? 'cursor-not-allowed bg-accent/50'
+                            : 'cursor-pointer bg-accent hover:bg-accent-hover'
+                        }`}
                       >
-                        <path d="M5 12h14" />
-                        <path d="m13 6 6 6-6 6" />
-                      </svg>
-                    </button>
+                        <span>{isSubmitting ? 'Отправляем…' : 'Отправить заявку'}</span>
+                        <svg
+                          className="h-4 w-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M5 12h14" />
+                          <path d="m13 6 6 6-6 6" />
+                        </svg>
+                      </button>
 
-                    <p className="cursor-default text-xs text-text-muted">
-                      Ответим в течение 15 минут в рабочее время
-                    </p>
-                  </div>
+                      <p className="cursor-default text-xs text-text-muted">
+                        Ответим в течение 15 минут в рабочее время
+                      </p>
+                    </div>
+                  ) : (
+                    <LeadContactFallback />
+                  )}
+
+                  {sendingEnabled && <LeadCaptchaNotice />}
                 </form>
               ) : (
                 <div
