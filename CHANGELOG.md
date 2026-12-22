@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.31](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.30...v0.0.31) (2026-12-22)
+
+
+### Features
+
+* настройка SEO конйигурации на проекте ([18c549d](https://github.com/vladimirplyukhin89/monolit-2/commit/18c549d824497d74139ef1e154e75fb6dfb3f4fd))
+* создание PHP логики обработки ФОС ([659b555](https://github.com/vladimirplyukhin89/monolit-2/commit/659b555eefdee1715b9063011804d8287643c99c))
+
 ### [0.0.30](https://github.com/vladimirplyukhin89/monolit-2/compare/v0.0.29...v0.0.30) (2026-12-15)
 
 
