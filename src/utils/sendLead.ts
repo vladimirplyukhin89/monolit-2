@@ -1,4 +1,4 @@
-import { isLeadPhoneValid } from '../data/lead';
+import { toE164Phone } from './phone';
 
 export const LEAD_ERROR_FIELDS = 'Проверьте поля';
 export const LEAD_ERROR_CONSENTS = 'Подтвердите согласия';
@@ -38,7 +38,12 @@ export interface LeadPayload {
 
 export type LeadSendResult =
   | { readonly ok: true }
-  | { readonly ok: false; readonly message: string };
+  | {
+      readonly ok: false;
+      readonly message: string;
+      /** Телефон компании уместен при сбое отправки, но не рядом с ошибкой ввода. */
+      readonly showPhone: boolean;
+    };
 
 export function createLeadId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -101,20 +106,6 @@ export function inferLeadDirection(
   return '';
 }
 
-export function canEnableLeadSubmit(
-  name: string,
-  phone: string,
-  acceptPrivacy: boolean,
-  acceptPersonalData: boolean,
-): boolean {
-  return (
-    name.trim().length >= 2 &&
-    isLeadPhoneValid(phone) &&
-    acceptPrivacy &&
-    acceptPersonalData
-  );
-}
-
 function clip(value: string | undefined, max: number): string {
   return (value ?? '').trim().slice(0, max);
 }
@@ -131,14 +122,18 @@ function appendIfPresent(
   }
 }
 
-function messageForStatus(status: number): string {
+function sendFailure(message: string, showPhone = true): LeadSendResult {
+  return { ok: false, message, showPhone };
+}
+
+function failureForStatus(status: number): LeadSendResult {
   if (status === 422) {
-    return LEAD_ERROR_FIELDS;
+    return sendFailure(LEAD_ERROR_FIELDS, false);
   }
   if (status === 429) {
-    return LEAD_ERROR_RATE;
+    return sendFailure(LEAD_ERROR_RATE);
   }
-  return LEAD_ERROR_SEND;
+  return sendFailure(LEAD_ERROR_SEND);
 }
 
 export async function sendLead(
@@ -147,27 +142,27 @@ export async function sendLead(
   leadId: string,
 ): Promise<LeadSendResult> {
   const name = payload.name.trim();
-  const phone = payload.phone.trim();
+  const phone = toE164Phone(payload.phone);
   const channel = payload.channel.trim();
   const source = clip(payload.source, 80);
   const page = getLeadPagePath();
   const token = smartToken.trim();
 
-  if (name.length < 2 || !isLeadPhoneValid(phone) || !ALLOWED_CHANNELS.has(channel)) {
-    return { ok: false, message: LEAD_ERROR_FIELDS };
+  if (name.length < 2 || phone === null || !ALLOWED_CHANNELS.has(channel)) {
+    return sendFailure(LEAD_ERROR_FIELDS, false);
   }
 
   if (!payload.acceptPrivacy || !payload.acceptPersonalData) {
-    return { ok: false, message: LEAD_ERROR_CONSENTS };
+    return sendFailure(LEAD_ERROR_CONSENTS, false);
   }
 
   if (source === '' || token === '' || leadId.trim() === '') {
-    return { ok: false, message: LEAD_ERROR_SEND };
+    return sendFailure(LEAD_ERROR_SEND);
   }
 
   const body = new FormData();
   body.set('name', name.slice(0, 80));
-  body.set('phone', phone.slice(0, 32));
+  body.set('phone', phone);
   body.set('channel', channel);
   body.set('acceptPrivacy', 'on');
   body.set('acceptPersonalData', 'on');
@@ -222,8 +217,8 @@ export async function sendLead(
       return { ok: true };
     }
 
-    return { ok: false, message: messageForStatus(response.status) };
+    return failureForStatus(response.status);
   } catch {
-    return { ok: false, message: LEAD_ERROR_SEND };
+    return sendFailure(LEAD_ERROR_SEND);
   }
 }

@@ -104,13 +104,10 @@ function lead_plain(string $value, int $max): string
 function lead_normalize_phone(string $phone): ?string
 {
     $digits = preg_replace('/\D+/', '', $phone) ?? '';
-    if (strlen($digits) === 11 && ($digits[0] === '7' || $digits[0] === '8')) {
-        $digits = substr($digits, 1);
-    }
-    if (strlen($digits) !== 10) {
+    if (strlen($digits) !== 11 || ($digits[0] !== '7' && $digits[0] !== '8')) {
         return null;
     }
-    return '+7' . $digits;
+    return '+7' . substr($digits, 1);
 }
 
 function lead_is_uuid_v4(string $value): bool

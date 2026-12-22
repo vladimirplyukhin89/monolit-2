@@ -53,7 +53,7 @@ const nextSection = NEXT_SECTION_MAP[resolvedSection];
     <div class="reveal flex flex-col justify-between gap-4 border-b border-border-subtle pb-8 sm:flex-row sm:items-end lg:pb-10">
       <div>
         <p class="mb-3 cursor-default select-none text-xs uppercase tracking-[0.22em] text-text-muted">
-          Навигация · 01 — 02
+          Навигация
         </p>
         <h2
           id="page-navigation-heading"
@@ -76,22 +76,16 @@ const nextSection = NEXT_SECTION_MAP[resolvedSection];
       aria-label="Переходы по разделам сайта"
       class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:mt-10 lg:gap-6"
     >
-      <!-- Карточка 01: всегда ведёт на разводящую главную страницу / -->
+      <!-- Первая карточка: всегда ведёт на разводящую главную страницу / -->
       <div class="reveal h-full">
         <a
           href="/"
           class="group flex h-full cursor-pointer flex-col justify-between border border-border-subtle bg-bg-secondary p-7 transition-colors duration-[350ms] ease-[var(--ease-editorial)] hover:border-border-accent focus-visible:border-border-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:p-8 lg:p-10"
         >
           <div>
-            <div class="flex items-center justify-between gap-4">
-              <span class="inline-flex items-center gap-2.5 text-[11px] uppercase leading-none tracking-[0.2em] text-text-muted">
-                <span class="font-serif text-base italic tracking-normal text-accent">
-                  01
-                </span>
-                <span aria-hidden="true" class="text-text-muted/60">·</span>
-                <span>Разводящая страница</span>
-              </span>
-            </div>
+            <p class="text-[11px] uppercase leading-none tracking-[0.2em] text-text-muted">
+              Разводящая страница
+            </p>
 
             <h3 class="mt-6 text-2xl font-normal leading-[1.18] tracking-tight text-text-primary sm:text-[1.75rem]">
               Все направления{' '}
@@ -124,22 +118,16 @@ const nextSection = NEXT_SECTION_MAP[resolvedSection];
         </a>
       </div>
 
-      <!-- Карточка 02: ведёт на соседнюю услугу -->
+      <!-- Вторая карточка: ведёт на соседнюю услугу -->
       <div class="reveal reveal-delay-100 h-full">
         <a
           href={nextSection.href}
           class="group flex h-full cursor-pointer flex-col justify-between border border-border-subtle bg-bg-secondary p-7 transition-colors duration-[350ms] ease-[var(--ease-editorial)] hover:border-border-accent focus-visible:border-border-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:p-8 lg:p-10"
         >
           <div>
-            <div class="flex items-center justify-between gap-4">
-              <span class="inline-flex items-center gap-2.5 text-[11px] uppercase leading-none tracking-[0.2em] text-text-muted">
-                <span class="font-serif text-base italic tracking-normal text-accent">
-                  02
-                </span>
-                <span aria-hidden="true" class="text-text-muted/60">·</span>
-                <span>Другое направление</span>
-              </span>
-            </div>
+            <p class="text-[11px] uppercase leading-none tracking-[0.2em] text-text-muted">
+              Другое направление
+            </p>
 
             <h3 class="mt-6 text-2xl font-normal leading-[1.18] tracking-tight text-text-primary sm:text-[1.75rem]">
               {nextSection.titlePrefix}

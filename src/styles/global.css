@@ -26,6 +26,11 @@
   --color-text-muted: #6E6E77;
   --color-border-subtle: #27272A;
 
+  /* Ошибки форм: холодный красный, чтобы не сливался с оранжевым акцентом */
+  --color-danger: #FF4D6D;
+  --color-danger-muted: rgba(255, 77, 109, 0.12);
+  --color-border-danger: rgba(255, 77, 109, 0.75);
+
   /* Брендовые цвета */
   --color-brand-telegram: #26A5E4;
   --color-brand-whatsapp: #25D366;
@@ -57,6 +62,9 @@
   --color-accent: #FF5E1A;
   --color-accent-hover: #E54D0E;
   --color-accent-muted: rgba(255, 94, 26, 0.10);
+  --color-danger: #C2123F;
+  --color-danger-muted: rgba(194, 18, 63, 0.08);
+  --color-border-danger: rgba(194, 18, 63, 0.7);
 }
 
 /* Белые карточки отделяются от серого фона #F4F5F7.

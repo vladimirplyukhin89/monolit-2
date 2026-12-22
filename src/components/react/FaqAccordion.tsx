@@ -164,27 +164,18 @@ export default function FaqAccordion({
                     onKeyDown={(event) => handleKeyDown(event, index)}
                     className="group flex w-full cursor-pointer items-start justify-between gap-4 px-4 py-6 text-left transition-colors duration-[300ms] ease-[var(--ease-editorial)] hover:bg-bg-elevated/65 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent sm:gap-6 sm:px-6 sm:py-7"
                   >
-                    <span className="flex min-w-0 items-start gap-4 sm:gap-6">
-                      <span
-                        className="mt-0.5 shrink-0 font-serif text-lg italic leading-none text-accent"
-                        aria-hidden="true"
-                      >
-                        {item.number}
+                    <span className="min-w-0">
+                      <span className="block text-[11px] uppercase tracking-[0.18em] text-text-muted">
+                        {item.category}
                       </span>
-
-                      <span className="min-w-0">
-                        <span className="block text-[11px] uppercase tracking-[0.18em] text-text-muted">
-                          {item.category}
-                        </span>
-                        <span
-                          className={`mt-2 block text-base font-normal leading-snug tracking-tight transition-colors duration-[300ms] ease-[var(--ease-editorial)] sm:text-lg ${
-                            isOpen
-                              ? 'text-text-primary'
-                              : 'text-text-primary group-hover:text-accent'
-                          }`}
-                        >
-                          {item.question}
-                        </span>
+                      <span
+                        className={`mt-2 block text-base font-normal leading-snug tracking-tight transition-colors duration-[300ms] ease-[var(--ease-editorial)] sm:text-lg ${
+                          isOpen
+                            ? 'text-text-primary'
+                            : 'text-text-primary group-hover:text-accent'
+                        }`}
+                      >
+                        {item.question}
                       </span>
                     </span>
 
@@ -219,7 +210,7 @@ export default function FaqAccordion({
                 >
                   <div className="accordion-inner">
                     <div
-                      className={`cursor-default px-4 pb-6 pl-12 transition-opacity duration-[360ms] ease-[var(--ease-editorial)] motion-reduce:transition-none sm:px-6 sm:pb-7 sm:pl-16 ${
+                      className={`cursor-default px-4 pb-6 transition-opacity duration-[360ms] ease-[var(--ease-editorial)] motion-reduce:transition-none sm:px-6 sm:pb-7 ${
                         isOpen ? 'opacity-100' : 'opacity-0'
                       }`}
                     >

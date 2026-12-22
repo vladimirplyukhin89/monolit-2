@@ -1,3 +1,5 @@
+import { getNationalDigits, isPhoneComplete } from '../utils/phone';
+
 export type ConsultationTopicId =
   | 'repair'
   | 'design'
@@ -80,6 +82,11 @@ export const PREFERRED_CONTACT_CHANNELS: readonly PreferredContactChannelOption[
       hint: 'Перезвоним за 15 мин',
     },
     {
+      id: 'max',
+      label: 'Max',
+      hint: 'Быстро в мессенджере',
+    },
+    {
       id: 'telegram',
       label: 'Telegram',
       hint: 'Спокойно в чате',
@@ -90,16 +97,15 @@ export const PREFERRED_CONTACT_CHANNELS: readonly PreferredContactChannelOption[
       hint: 'Быстро в чате',
     },
     {
-      id: 'max',
-      label: 'Max',
-      hint: 'Быстро в мессенджере',
-    },
-    {
       id: 'meeting',
       label: 'Встреча в офисе',
       hint: 'Ул. Депутатская, 129',
     },
   ] as const;
+
+/** Единый вводный текст всех форм заявки. */
+export const LEAD_FORM_INTRO =
+  'Проконсультируем, сориентируем по срокам выполнения работ, предварительно рассчитаем стоимость и согласуем бесплатный выезд специалиста на объект.';
 
 export const LEAD_FORM_DISCOUNT_NOTE =
   'Скидка 10% на работы при оставлении заявки с сайта';
@@ -124,32 +130,28 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     eyebrow: 'МОНОЛИТ · Тюмень',
     titlePrefix: 'Начнём ',
     titleAccent: 'с\u00A0разговора',
-    subtitle:
-      'Подскажем по ремонту квартиры или благоустройству участка, сориентируем по бюджету и согласуем бесплатный выезд инженера.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Отправить заявку',
   },
   'header-cta': {
     eyebrow: 'Личная консультация',
     titlePrefix: 'Начнём ',
     titleAccent: 'с\u00A0разговора',
-    subtitle:
-      'Оставьте контакты и выберите удобный канал — ведущий инженер спокойно ответит на вопросы и сориентирует по срокам и бюджету.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Отправить заявку',
   },
   'mobile-cta': {
     eyebrow: 'Обсудить проект',
     titlePrefix: 'Начнём ',
     titleAccent: 'с\u00A0разговора',
-    subtitle:
-      'Расскажите коротко об объекте — свяжемся удобным для вас способом без навязчивых звонков.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Обсудить проект',
   },
   'hero-cta': {
     eyebrow: 'Расчёт сметы · 24 часа',
     titlePrefix: 'Рассчитаем ',
     titleAccent: 'ваш проект',
-    subtitle:
-      'Подготовим ориентир по стоимости и срокам под вашу планировку, а при необходимости организуем бесплатный выезд инженера на объект.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Получить расчёт сметы',
     defaultTopic: 'estimate',
   },
@@ -157,8 +159,7 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     eyebrow: 'Специальные условия · −10%',
     titlePrefix: 'Запись на ',
     titleAccent: 'бесплатный выезд',
-    subtitle:
-      'Инженер выполнит лазерные замеры, подготовит прозрачную смету за 24 часа и закрепит скидку 10% на комплекс работ на 14 дней.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Записаться на выезд',
     defaultTopic: 'estimate',
   },
@@ -166,8 +167,7 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     eyebrow: 'Ориентир из портфолио',
     titlePrefix: 'Смета в стиле ',
     titleAccent: 'выбранного проекта',
-    subtitle:
-      'Рассчитаем стоимость и сроки реализации похожего решения для вашей квартиры с учётом площади и инженерных особенностей.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Рассчитать под мой объект',
     defaultTopic: 'repair',
   },
@@ -175,24 +175,21 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     eyebrow: 'Диалог со студией',
     titlePrefix: 'Начнём ',
     titleAccent: 'с\u00A0разговора',
-    subtitle:
-      'Ответим в течение 15 минут в рабочее время, обсудим ваш объект и предложим понятный план действий.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Отправить заявку',
   },
   'landscaping-header-cta': {
     eyebrow: 'Благоустройство · Консультация',
     titlePrefix: 'Обсудим ',
     titleAccent: 'ваш участок',
-    subtitle:
-      'Оставьте контакты — инженер по благоустройству спокойно сориентирует по технологии, срокам и стоимости работ в Тюмени и области.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Заказать консультацию',
   },
   'landscaping-hero-cta': {
     eyebrow: 'Бесплатный выезд инженера',
     titlePrefix: 'Рассчитаем ',
     titleAccent: 'благоустройство',
-    subtitle:
-      'Приедем на участок с нивелиром, оценим грунты и уклоны, подготовим детализированную смету с прямыми ценами на материалы.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Получить расчёт сметы',
     defaultTopic: 'visit-discount',
   },
@@ -200,8 +197,7 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     eyebrow: 'Специальные условия · −10%',
     titlePrefix: 'Выезд на участок и ',
     titleAccent: 'скидка\u00A010%',
-    subtitle:
-      'Инженер выполнит точный замер участка бесплатно, подготовит прозрачную смету и закрепит скидку 10% на комплекс работ при заключении договора.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Закрепить скидку 10%',
     defaultTopic: 'visit-discount',
   },
@@ -209,8 +205,7 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     eyebrow: 'Ориентир «До / После»',
     titlePrefix: 'Рассчитаем похожий ',
     titleAccent: 'проект участка',
-    subtitle:
-      'Подготовим смету и план работ под вашу площадь, тип грунта и желаемое покрытие — от дорожек и отмостки до комплексного благоустройства.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Рассчитать под мой участок',
     defaultTopic: 'complex',
   },
@@ -218,8 +213,7 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     eyebrow: 'Ориентир из галереи работ',
     titlePrefix: 'Смета на похожее ',
     titleAccent: 'решение',
-    subtitle:
-      'Рассчитаем стоимость материалов и монтажа для вашего участка с учётом рельефа, нагрузки и прямых поставок с заводов.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Получить расчёт',
     defaultTopic: 'paving',
   },
@@ -227,24 +221,21 @@ export const LEAD_MODAL_PRESETS: Record<string, LeadModalPreset> = {
     eyebrow: 'Благоустройство · Монолит',
     titlePrefix: 'Начнём ',
     titleAccent: 'с\u00A0разговора',
-    subtitle:
-      'Свяжемся удобным способом в рабочее время, ответим на вопросы и согласуем бесплатный выезд специалиста на участок.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Отправить заявку',
   },
   'remont-service': {
     eyebrow: 'Ремонт · Выбранная услуга',
     titlePrefix: 'Заявка на ',
     titleAccent: 'выбранную услугу',
-    subtitle:
-      'Оставьте контакты — инженер спокойно сориентирует по составу работ, срокам и бюджету.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Отправить заявку',
   },
   'landscaping-service': {
     eyebrow: 'Благоустройство · Выбранная услуга',
     titlePrefix: 'Заявка на ',
     titleAccent: 'выбранную услугу',
-    subtitle:
-      'Оставьте контакты — специалист сориентирует по технологии, срокам и стоимости работ на участке.',
+    subtitle: LEAD_FORM_INTRO,
     submitLabel: 'Отправить заявку',
   },
 };
@@ -281,31 +272,66 @@ export function getPreferredChannelLabel(
   return found?.label ?? 'Звонок';
 }
 
-export function isLeadPhoneValid(phone: string): boolean {
-  const digitsOnly = phone.replace(/\D/g, '');
-  if (digitsOnly.length === 11 && (digitsOnly.startsWith('7') || digitsOnly.startsWith('8'))) {
-    return true;
-  }
-  return digitsOnly.length === 10;
+export interface LeadContactValues {
+  readonly name: string;
+  readonly phone: string;
+  readonly acceptPrivacy: boolean;
+  readonly acceptPersonalData: boolean;
 }
 
-export function validateLeadContact(
-  name: string,
-  phone: string,
-  acceptPrivacy: boolean,
-  acceptPersonalData: boolean,
+export type LeadFieldName = keyof LeadContactValues;
+export type LeadFieldErrors = Partial<Record<LeadFieldName, string>>;
+
+/** Порядок полей на экране: по нему ищем первое поле с ошибкой. */
+export const LEAD_FIELD_ORDER: readonly LeadFieldName[] = [
+  'name',
+  'phone',
+  'acceptPrivacy',
+  'acceptPersonalData',
+] as const;
+
+export const LEAD_FORM_ERROR_SUMMARY =
+  'Заявка не отправлена. Проверьте поля, выделенные красным.';
+
+export function getLeadFieldError(
+  field: LeadFieldName,
+  values: LeadContactValues,
 ): string | null {
-  if (name.trim().length < 2) {
-    return 'Пожалуйста, укажите ваше имя.';
+  switch (field) {
+    case 'name':
+      return values.name.trim().length < 2 ? 'Укажите ваше имя.' : null;
+    case 'phone':
+      if (isPhoneComplete(values.phone)) {
+        return null;
+      }
+      return getNationalDigits(values.phone) === ''
+        ? 'Введите номер телефона.'
+        : 'Номер введён не полностью. Проверьте, все ли цифры указаны.';
+    case 'acceptPrivacy':
+      return values.acceptPrivacy
+        ? null
+        : 'Подтвердите согласие с политикой конфиденциальности.';
+    case 'acceptPersonalData':
+      return values.acceptPersonalData
+        ? null
+        : 'Подтвердите согласие на обработку персональных данных.';
   }
+}
 
-  if (!isLeadPhoneValid(phone)) {
-    return 'Укажите корректный номер телефона.';
+/** Проверяет все поля сразу. Пустой объект — ошибок нет. */
+export function validateLeadContact(values: LeadContactValues): LeadFieldErrors {
+  const errors: LeadFieldErrors = {};
+  for (const field of LEAD_FIELD_ORDER) {
+    const message = getLeadFieldError(field, values);
+    if (message) {
+      errors[field] = message;
+    }
   }
+  return errors;
+}
 
-  if (!acceptPrivacy || !acceptPersonalData) {
-    return 'Для отправки заявки подтвердите согласие с политикой и обработкой персональных данных.';
-  }
-
-  return null;
+export function getFirstLeadErrorField(
+  errors: LeadFieldErrors,
+): LeadFieldName | null {
+  return LEAD_FIELD_ORDER.find((field) => errors[field]) ?? null;
 }

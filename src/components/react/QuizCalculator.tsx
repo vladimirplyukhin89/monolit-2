@@ -27,30 +27,30 @@ import {
   type UtilitiesStateId,
 } from '../../data/quiz';
 import { selectedLeadContext } from '../../stores/lead';
-import { isLeadPhoneValid, validateLeadContact } from '../../data/lead';
+import type { LeadContactValues } from '../../data/lead';
+import {
+  LeadConsentFields,
+  LeadNameField,
+  LeadPhoneField,
+  useLeadFormErrors,
+} from './LeadFields';
 import {
   LeadCaptchaContainer,
   LeadCaptchaNotice,
   LeadContactFallback,
-  LeadFormAlert,
   LeadHoneypotField,
   isLeadSendingEnabled,
   useInvisibleLeadCaptcha,
 } from './LeadProtection';
 import {
   LEAD_ERROR_SEND,
-  canEnableLeadSubmit,
   createLeadId,
   getLeadPagePath,
   sendLead,
 } from '../../utils/sendLead';
 
-interface LeadFormState {
-  readonly name: string;
-  readonly phone: string;
+interface LeadFormState extends LeadContactValues {
   readonly channel: ContactChannelId;
-  readonly acceptPrivacy: boolean;
-  readonly acceptPersonalData: boolean;
   readonly acceptNewsletter: boolean;
 }
 
@@ -68,10 +68,6 @@ function clampArea(value: number): number {
     return AREA_MIN;
   }
   return Math.min(AREA_MAX, Math.max(AREA_MIN, Math.round(value)));
-}
-
-function formatStepNumber(index: number): string {
-  return String(index + 1).padStart(2, '0');
 }
 
 interface OptionGridProps<T extends string> {
@@ -112,35 +108,26 @@ function OptionGrid<T extends string>({
                 : 'border-border-subtle bg-bg-primary/70 hover:border-border-accent hover:bg-bg-elevated/85'
             }`}
           >
-            <span className="flex min-w-0 items-start gap-4">
-              <span
-                aria-hidden="true"
-                className="mt-0.5 shrink-0 font-serif text-base italic leading-none text-accent"
-              >
-                {option.code}
+            <span className="min-w-0">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="text-base font-medium leading-snug text-text-primary">
+                  {option.label}
+                </span>
+                {option.meta && (
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 text-[11px] font-medium leading-none tracking-[0.12em] ${
+                      isSelected
+                        ? 'bg-accent-muted text-accent'
+                        : 'border border-border-subtle bg-bg-secondary text-text-muted'
+                    }`}
+                  >
+                    {option.meta}
+                  </span>
+                )}
               </span>
 
-              <span className="min-w-0">
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                  <span className="text-base font-medium leading-snug text-text-primary">
-                    {option.label}
-                  </span>
-                  {option.meta && (
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 text-[11px] font-medium leading-none tracking-[0.12em] ${
-                        isSelected
-                          ? 'bg-accent-muted text-accent'
-                          : 'border border-border-subtle bg-bg-secondary text-text-muted'
-                      }`}
-                    >
-                      {option.meta}
-                    </span>
-                  )}
-                </span>
-
-                <span className="mt-2 block text-xs leading-relaxed text-text-secondary sm:text-sm">
-                  {option.description}
-                </span>
+              <span className="mt-2 block text-xs leading-relaxed text-text-secondary sm:text-sm">
+                {option.description}
               </span>
             </span>
 
@@ -184,19 +171,13 @@ export default function QuizCalculator() {
   );
   const [leadForm, setLeadForm] = useState<LeadFormState>(INITIAL_LEAD_FORM);
   const [honeypot, setHoneypot] = useState<string>('');
-  const [formError, setFormError] = useState<string | null>(null);
+  const formErrors = useLeadFormErrors(formId);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const leadIdRef = useRef<string>(createLeadId());
   const submittingRef = useRef<boolean>(false);
   const sendingEnabled = isLeadSendingEnabled();
   const captcha = useInvisibleLeadCaptcha();
-  const canSubmit = canEnableLeadSubmit(
-    leadForm.name,
-    leadForm.phone,
-    leadForm.acceptPrivacy,
-    leadForm.acceptPersonalData,
-  );
 
   const steps = useMemo(
     () => getStepsForService(answers.service),
@@ -319,7 +300,7 @@ export default function QuizCalculator() {
 
     if (isLastQuestionStep) {
       setIsResultStep(true);
-      setFormError(null);
+      formErrors.reset();
       return;
     }
 
@@ -330,7 +311,7 @@ export default function QuizCalculator() {
     if (isResultStep) {
       setIsResultStep(false);
       setIsSubmitted(false);
-      setFormError(null);
+      formErrors.reset();
       return;
     }
 
@@ -347,7 +328,7 @@ export default function QuizCalculator() {
     if (isResultStep || targetIndex < safeStepIndex) {
       setIsResultStep(false);
       setIsSubmitted(false);
-      setFormError(null);
+      formErrors.reset();
       setStepIndex(targetIndex);
     }
   };
@@ -359,12 +340,20 @@ export default function QuizCalculator() {
     setIsResultStep(false);
     setLeadForm(INITIAL_LEAD_FORM);
     setHoneypot('');
-    setFormError(null);
+    formErrors.reset();
     setIsSubmitted(false);
     setIsSubmitting(false);
     submittingRef.current = false;
     leadIdRef.current = createLeadId();
     captcha.reset();
+  };
+
+  const updateLeadField = <K extends keyof LeadContactValues>(
+    field: K,
+    value: LeadContactValues[K],
+  ): void => {
+    setLeadForm((prev) => ({ ...prev, [field]: value }));
+    formErrors.handleChange(field, { ...leadForm, [field]: value });
   };
 
   const handleLeadSubmit = async (
@@ -376,20 +365,7 @@ export default function QuizCalculator() {
       return;
     }
 
-    const validationError = validateLeadContact(
-      leadForm.name,
-      leadForm.phone,
-      leadForm.acceptPrivacy,
-      leadForm.acceptPersonalData,
-    );
-
-    if (validationError) {
-      setFormError(validationError);
-      return;
-    }
-
-    if (!isLeadPhoneValid(leadForm.phone)) {
-      setFormError('Укажите корректный номер телефона.');
+    if (!formErrors.validate(leadForm)) {
       return;
     }
 
@@ -400,7 +376,6 @@ export default function QuizCalculator() {
 
     submittingRef.current = true;
     setIsSubmitting(true);
-    setFormError(null);
 
     try {
       const token = await captcha.execute();
@@ -429,7 +404,7 @@ export default function QuizCalculator() {
       );
 
       if (!result.ok) {
-        setFormError(result.message);
+        formErrors.failSend(result.message, result.showPhone);
         return;
       }
 
@@ -442,7 +417,7 @@ export default function QuizCalculator() {
 
       setIsSubmitted(true);
     } catch {
-      setFormError(LEAD_ERROR_SEND);
+      formErrors.failSend(LEAD_ERROR_SEND);
     } finally {
       captcha.reset();
       submittingRef.current = false;
@@ -474,7 +449,6 @@ export default function QuizCalculator() {
 
     return steps.map((step, index) => ({
       id: step.id,
-      number: formatStepNumber(index),
       label: step.shortLabel,
       value: getStepAnswerLabel(step.id),
       isActive: !isResultStep && index === safeStepIndex,
@@ -497,7 +471,7 @@ export default function QuizCalculator() {
             <span className="font-serif text-base italic leading-none text-accent">
               {isResultStep
                 ? 'Итог'
-                : `${formatStepNumber(safeStepIndex)} / ${formatStepNumber(steps.length - 1)}`}
+                : `Шаг ${safeStepIndex + 1} из ${steps.length}`}
             </span>
             <span className="h-3.5 w-px bg-border-subtle" aria-hidden="true" />
             <span className="text-xs uppercase tracking-[0.18em] text-text-muted">
@@ -541,9 +515,6 @@ export default function QuizCalculator() {
                     onClick={() => handleJumpToStep(index)}
                     className="inline-flex cursor-pointer items-center gap-2 text-xs text-text-secondary transition-colors duration-[300ms] ease-[var(--ease-editorial)] hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                   >
-                    <span className="font-serif italic text-accent">
-                      {formatStepNumber(index)}
-                    </span>
                     <span>{step.shortLabel}</span>
                   </button>
                 </li>
@@ -558,9 +529,6 @@ export default function QuizCalculator() {
                     isCurrent ? 'font-medium text-text-primary' : 'text-text-muted'
                   }`}
                 >
-                  <span className="font-serif italic text-accent">
-                    {formatStepNumber(index)}
-                  </span>
                   <span>{step.shortLabel}</span>
                 </span>
               </li>
@@ -852,118 +820,30 @@ export default function QuizCalculator() {
                   </div>
 
                   <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor={`${formId}-name`}
-                        className="block text-xs uppercase tracking-[0.16em] text-text-muted"
-                      >
-                        Ваше имя
-                      </label>
-                      <input
-                        id={`${formId}-name`}
-                        name="name"
-                        type="text"
-                        required
-                        autoComplete="name"
-                        value={leadForm.name}
-                        onChange={(event) => {
-                          setLeadForm((prev) => ({
-                            ...prev,
-                            name: event.target.value,
-                          }));
-                          if (formError) {
-                            setFormError(null);
-                          }
-                        }}
-                        placeholder="Например, Дмитрий"
-                        className="mt-2 w-full rounded-sm border border-border-subtle bg-bg-primary px-4 py-3 text-base text-text-primary placeholder:text-text-muted transition-colors duration-[300ms] ease-[var(--ease-editorial)] focus-visible:border-border-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor={`${formId}-phone`}
-                        className="block text-xs uppercase tracking-[0.16em] text-text-muted"
-                      >
-                        Телефон или мессенджер
-                      </label>
-                      <input
-                        id={`${formId}-phone`}
-                        name="phone"
-                        type="tel"
-                        inputMode="tel"
-                        required
-                        autoComplete="tel"
-                        enterKeyHint="send"
-                        value={leadForm.phone}
-                        onChange={(event) => {
-                          setLeadForm((prev) => ({
-                            ...prev,
-                            phone: event.target.value,
-                          }));
-                          if (formError) {
-                            setFormError(null);
-                          }
-                        }}
-                        placeholder="+7 (900) 000-00-00"
-                        className="mt-2 w-full rounded-sm border border-border-subtle bg-bg-primary px-4 py-3 text-base text-text-primary placeholder:text-text-muted transition-colors duration-[300ms] ease-[var(--ease-editorial)] focus-visible:border-border-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
-                      />
-                    </div>
+                    <LeadNameField
+                      id={`${formId}-name`}
+                      value={leadForm.name}
+                      error={formErrors.errors.name}
+                      placeholder="Например, Дмитрий"
+                      onChange={(value) => updateLeadField('name', value)}
+                    />
+                    <LeadPhoneField
+                      id={`${formId}-phone`}
+                      value={leadForm.phone}
+                      error={formErrors.errors.phone}
+                      onChange={(value) => updateLeadField('phone', value)}
+                      onIncomplete={() => formErrors.handlePhoneIncomplete(leadForm)}
+                    />
                   </div>
 
                   {/* 3 чекбокса согласий по ref-1-nikakih-nervov.md */}
-                  <div className="mt-5 space-y-2.5">
-                    <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-text-secondary">
-                      <input
-                        type="checkbox"
-                        checked={leadForm.acceptPrivacy}
-                        onChange={(event) => {
-                          setLeadForm((prev) => ({
-                            ...prev,
-                            acceptPrivacy: event.target.checked,
-                          }));
-                          if (formError) {
-                            setFormError(null);
-                          }
-                        }}
-                        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
-                      />
-                      <span>
-                        Согласен с{' '}
-                        <a
-                          href="/privacy/"
-                          className="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
-                        >
-                          политикой конфиденциальности
-                        </a>
-                      </span>
-                    </label>
-
-                    <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-text-secondary">
-                      <input
-                        type="checkbox"
-                        checked={leadForm.acceptPersonalData}
-                        onChange={(event) => {
-                          setLeadForm((prev) => ({
-                            ...prev,
-                            acceptPersonalData: event.target.checked,
-                          }));
-                          if (formError) {
-                            setFormError(null);
-                          }
-                        }}
-                        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
-                      />
-                      <span>
-                        Даю{' '}
-                        <a
-                          href="/personal-data/"
-                          className="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
-                        >
-                          согласие на обработку персональных данных
-                        </a>
-                      </span>
-                    </label>
+                  <div className="mt-2 space-y-2.5">
+                    <LeadConsentFields
+                      idPrefix={formId}
+                      values={leadForm}
+                      errors={formErrors.errors}
+                      onChange={updateLeadField}
+                    />
 
                     <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-text-muted">
                       <input
@@ -984,11 +864,7 @@ export default function QuizCalculator() {
                     </label>
                   </div>
 
-                  {formError && (
-                    <div className="mt-4">
-                      <LeadFormAlert message={formError} />
-                    </div>
-                  )}
+                  {formErrors.alert && <div className="mt-4">{formErrors.alert}</div>}
 
                   <div className="mt-6 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
                     <button
@@ -1015,9 +891,9 @@ export default function QuizCalculator() {
                     {sendingEnabled ? (
                       <button
                         type="submit"
-                        disabled={!canSubmit || isSubmitting}
+                        disabled={isSubmitting}
                         className={`inline-flex min-h-11 w-full items-center justify-center gap-2.5 rounded-sm px-7 py-3.5 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary sm:w-auto ${
-                          !canSubmit || isSubmitting
+                          isSubmitting
                             ? 'cursor-not-allowed bg-accent/50'
                             : 'cursor-pointer bg-accent hover:bg-accent-hover'
                         }`}
@@ -1185,9 +1061,6 @@ export default function QuizCalculator() {
                   className="flex items-baseline justify-between gap-4 text-xs"
                 >
                   <dt className="flex shrink-0 items-center gap-2 text-text-muted">
-                    <span className="font-serif italic text-accent">
-                      {row.number}
-                    </span>
                     <span>{row.label}</span>
                   </dt>
                   <dd
@@ -1221,7 +1094,7 @@ export default function QuizCalculator() {
                 </div>
               ) : (
                 <p className="mt-2 text-sm text-text-secondary">
-                  Выберите направление на шаге 01, чтобы увидеть базовую ставку.
+                  Выберите направление на первом шаге, чтобы увидеть базовую ставку.
                 </p>
               )}
             </div>

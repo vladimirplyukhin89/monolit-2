@@ -237,8 +237,8 @@ export const CONTACT_CHANNEL_OPTIONS: readonly {
   readonly label: string;
 }[] = [
   { id: 'phone', label: 'Звонок' },
-  { id: 'telegram', label: 'Telegram' },
   { id: 'max', label: 'Max' },
+  { id: 'telegram', label: 'Telegram' },
 ] as const;
 
 const STEP_DEFINITIONS: Record<QuizStepId, QuizStepDefinition> = {

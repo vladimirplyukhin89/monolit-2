@@ -12,6 +12,17 @@ import {
 import { getImageAsset } from '../../utils/images';
 import { SITE } from '../../data/site';
 import { MESSENGER_LINKS } from '../../data/navigation';
+import { LEAD_FORM_ERROR_SUMMARY, LEAD_FORM_INTRO } from '../../data/lead';
+import { PHONE_PLACEHOLDER } from '../../utils/phone';
+import {
+  LEAD_CHECKBOX_CLASS,
+  LEAD_CONSENT_CLASS,
+  LEAD_CONSENT_LABEL_CLASS,
+  LEAD_FIELD_ERROR_CLASS,
+  LEAD_INPUT_CLASS,
+  LEAD_LABEL_CLASS,
+} from '../react/LeadFields';
+import { LEAD_ALERT_CLASS } from '../react/LeadProtection';
 
 const PORTFOLIO_IMAGE_MAP: Record<PortfolioImageKey, ImageMetadata | null> = {
   'design-1': getImageAsset('remont/portfolio/design-1'),
@@ -66,7 +77,7 @@ const remainingCount = Math.max(
     <div class="flex flex-col justify-between gap-6 border-b border-border-subtle pb-10 lg:flex-row lg:items-end lg:pb-12">
       <div class="reveal max-w-2xl">
         <p class="mb-4 cursor-default text-xs uppercase tracking-[0.22em] text-text-muted">
-          Портфолио · Реализованные объекты 01 — 0{PORTFOLIO_PROJECTS.length}
+          Портфолио · Реализованные объекты
         </p>
         <h2 class="text-3xl font-normal leading-[1.12] tracking-tight text-text-primary sm:text-4xl lg:text-5xl">
           Интерьеры, созданные{' '}
@@ -120,11 +131,8 @@ const remainingCount = Math.max(
                   aria-hidden="true"
                   class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#09090B]/90 via-[#09090B]/55 to-transparent"
                 ></div>
-                <span class="pointer-events-none absolute top-4 left-4 inline-flex cursor-default items-center gap-2 border border-white/20 bg-[#09090B]/85 px-3 py-1.5 text-[11px] font-medium uppercase leading-none tracking-[0.18em] text-white/85 backdrop-blur-sm select-none">
-                  <span class="font-serif text-xs italic text-accent" aria-hidden="true">
-                    {project.number}
-                  </span>
-                  <span>{project.complex}</span>
+                <span class="pointer-events-none absolute top-4 left-4 inline-flex cursor-default items-center border border-white/20 bg-[#09090B]/85 px-3 py-1.5 text-[11px] font-medium uppercase leading-none tracking-[0.18em] text-white/85 backdrop-blur-sm select-none">
+                  {project.complex}
                 </span>
               </div>
 
@@ -132,7 +140,7 @@ const remainingCount = Math.max(
               <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6 lg:p-10">
                 <div>
                   <p class="cursor-default text-[11px] uppercase tracking-[0.2em] text-text-muted">
-                    Объект №{project.number} · {project.complex}
+                    {project.complex}
                   </p>
 
                   <h3 class="mt-3 text-2xl font-normal leading-[1.2] tracking-tight text-text-primary sm:text-[1.7rem]">
@@ -392,21 +400,12 @@ const remainingCount = Math.max(
     class="editorial-dialog m-auto max-h-[90dvh] w-[min(92vw,980px)] overflow-y-auto border border-border-subtle bg-bg-secondary p-0 text-text-primary"
   >
     <div class="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border-subtle bg-bg-secondary/95 px-5 py-4 backdrop-blur-md sm:px-7">
-      <div class="flex items-center gap-3">
-        <span
-          data-detail-counter
-          class="cursor-default font-serif text-base italic text-accent"
-        >
-          01 / 0{PORTFOLIO_PROJECTS.length}
-        </span>
-        <span class="h-3.5 w-px bg-border-subtle" aria-hidden="true"></span>
-        <span
-          data-detail-complex
-          class="cursor-default text-xs uppercase tracking-[0.18em] text-text-muted"
-        >
-          ЖК «Европейский»
-        </span>
-      </div>
+      <p
+        data-detail-complex
+        class="cursor-default text-xs uppercase tracking-[0.18em] text-text-muted"
+      >
+        ЖК «Европейский»
+      </p>
 
       <!-- Стрелки переключения сгруппированы рядом в одном блоке (senior-ux-audit.md) -->
       <div class="flex items-center gap-2">
@@ -524,25 +523,25 @@ const remainingCount = Math.max(
       <div class="mt-7 grid grid-cols-1 gap-px border border-border-subtle bg-border-subtle md:grid-cols-2">
         <div class="bg-bg-primary p-5">
           <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
-            01 · Стены и геометрия
+            Стены и геометрия
           </p>
           <p data-detail-walls class="mt-2 text-sm leading-relaxed text-text-secondary"></p>
         </div>
         <div class="bg-bg-primary p-5">
           <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
-            02 · Полы и покрытия
+            Полы и покрытия
           </p>
           <p data-detail-floors class="mt-2 text-sm leading-relaxed text-text-secondary"></p>
         </div>
         <div class="bg-bg-primary p-5">
           <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
-            03 · Инженерия и свет
+            Инженерия и свет
           </p>
           <p data-detail-engineering class="mt-2 text-sm leading-relaxed text-text-secondary"></p>
         </div>
         <div class="bg-bg-primary p-5">
           <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
-            04 · Сроки и сдача
+            Сроки и сдача
           </p>
           <p data-detail-handover class="mt-2 text-sm leading-relaxed text-text-secondary"></p>
         </div>
@@ -626,11 +625,10 @@ const remainingCount = Math.max(
         <span class="font-serif text-[1.12em] font-medium italic">с&nbsp;разговора</span>
       </h3>
       <p class="mt-2 text-sm leading-relaxed text-text-secondary">
-        Подготовим расчёт стоимости и сроков с опорой на выбранный проект — спокойно и без
-        навязчивых звонков.
+        {LEAD_FORM_INTRO}
       </p>
 
-      <form data-lead-form class="relative mt-6 space-y-4">
+      <form data-lead-form novalidate class="relative mt-6 space-y-4">
         <div class="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
           <label for="portfolio-lead-company">Не заполняйте это поле</label>
           <input
@@ -660,10 +658,7 @@ const remainingCount = Math.max(
         </div>
 
         <div>
-          <label
-            for="portfolio-lead-name"
-            class="block text-xs uppercase tracking-[0.16em] text-text-muted"
-          >
+          <label for="portfolio-lead-name" class={LEAD_LABEL_CLASS}>
             Ваше имя
           </label>
           <input
@@ -673,67 +668,118 @@ const remainingCount = Math.max(
             required
             autocomplete="name"
             placeholder="Например, Алексей"
-            class="mt-2 w-full rounded-sm border border-border-subtle bg-bg-primary px-4 py-3 text-sm text-text-primary placeholder:text-text-muted focus-visible:border-border-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            data-lead-field="name"
+            class={LEAD_INPUT_CLASS}
           />
+          <p id="portfolio-lead-name-error" hidden class={LEAD_FIELD_ERROR_CLASS}></p>
         </div>
 
         <div>
-          <label
-            for="portfolio-lead-phone"
-            class="block text-xs uppercase tracking-[0.16em] text-text-muted"
-          >
-            Телефон или мессенджер
+          <label for="portfolio-lead-phone" class={LEAD_LABEL_CLASS}>
+            Номер телефона
           </label>
           <input
             id="portfolio-lead-phone"
             name="phone"
             type="tel"
+            inputmode="tel"
             required
             autocomplete="tel"
-            placeholder="+7 (900) 000-00-00"
-            class="mt-2 w-full rounded-sm border border-border-subtle bg-bg-primary px-4 py-3 text-sm text-text-primary placeholder:text-text-muted focus-visible:border-border-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            placeholder={PHONE_PLACEHOLDER}
+            data-lead-field="phone"
+            class={LEAD_INPUT_CLASS}
           />
+          <!-- Место под ошибку занято заранее: форма не сдвигается при уходе из поля -->
+          <p
+            id="portfolio-lead-phone-error"
+            aria-live="polite"
+            class:list={[LEAD_FIELD_ERROR_CLASS, 'min-h-10 sm:min-h-5']}
+          ></p>
         </div>
 
-        <label class="flex cursor-pointer items-start gap-3 pt-1 text-xs leading-relaxed text-text-secondary">
-          <input
-            type="checkbox"
-            name="acceptPrivacy"
-            class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
-          />
-          <span>
-            Согласен с{' '}
-            <a
-              href="/privacy/"
-              class="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
-            >
-              политикой конфиденциальности
-            </a>
-          </span>
-        </label>
+        <div class="space-y-1">
+          <div class={LEAD_CONSENT_CLASS}>
+            <label class={LEAD_CONSENT_LABEL_CLASS}>
+              <input
+                id="portfolio-lead-acceptPrivacy"
+                type="checkbox"
+                name="acceptPrivacy"
+                required
+                data-lead-field="acceptPrivacy"
+                class={LEAD_CHECKBOX_CLASS}
+              />
+              <span>
+                Согласен с{' '}
+                <a
+                  href="/privacy/"
+                  class="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
+                >
+                  политикой конфиденциальности
+                </a>
+              </span>
+            </label>
+            <p
+              id="portfolio-lead-acceptPrivacy-error"
+              hidden
+              class="pb-1 pl-7 text-xs font-medium leading-5 text-danger"
+            ></p>
+          </div>
 
-        <label class="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-text-secondary">
-          <input
-            type="checkbox"
-            name="acceptPersonalData"
-            class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
-          />
-          <span>
-            Даю{' '}
-            <a
-              href="/personal-data/"
-              class="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
-            >
-              согласие на обработку персональных данных
-            </a>
-          </span>
-        </label>
+          <div class={LEAD_CONSENT_CLASS}>
+            <label class={LEAD_CONSENT_LABEL_CLASS}>
+              <input
+                id="portfolio-lead-acceptPersonalData"
+                type="checkbox"
+                name="acceptPersonalData"
+                required
+                data-lead-field="acceptPersonalData"
+                class={LEAD_CHECKBOX_CLASS}
+              />
+              <span>
+                Даю{' '}
+                <a
+                  href="/personal-data/"
+                  class="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
+                >
+                  согласие на обработку персональных данных
+                </a>
+              </span>
+            </label>
+            <p
+              id="portfolio-lead-acceptPersonalData-error"
+              hidden
+              class="pb-1 pl-7 text-xs font-medium leading-5 text-danger"
+            ></p>
+          </div>
+        </div>
 
-        <p
-          data-lead-error
-          role="alert"
-          class="hidden animate-fade-in cursor-default border-l-2 border-accent bg-accent-muted px-3.5 py-2.5 text-xs leading-relaxed text-text-primary"
-        ></p>
+        <div data-lead-error role="alert" hidden class={LEAD_ALERT_CLASS}>
+          <svg
+            class="mt-0.5 h-5 w-5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7.5v5" />
+            <path d="M12 16.2v.1" />
+          </svg>
+          <p>
+            <span data-lead-error-text>{LEAD_FORM_ERROR_SUMMARY}</span>{' '}
+            <a
+              data-lead-error-phone
+              hidden
+              href={SITE.phoneHref}
+              class="whitespace-nowrap underline underline-offset-4"
+            >
+              {SITE.phoneDisplay}
+            </a>
+          </p>
+        </div>
 
         <button
           type="submit"
@@ -803,8 +849,21 @@ const remainingCount = Math.max(
 
 <script>
   import { selectedLeadContext } from '../../stores/lead';
-  import { isLeadPhoneValid } from '../../data/lead';
-  import { SITE } from '../../data/site';
+  import {
+    LEAD_FIELD_ORDER,
+    LEAD_FORM_ERROR_SUMMARY,
+    getFirstLeadErrorField,
+    getLeadFieldError,
+    validateLeadContact,
+    type LeadContactValues,
+    type LeadFieldErrors,
+    type LeadFieldName,
+  } from '../../data/lead';
+  import {
+    getNationalDigits,
+    isPhoneComplete,
+    syncPhoneInput,
+  } from '../../utils/phone';
   import {
     getSmartCaptchaSiteKey,
     isLeadSendingEnabled,
@@ -812,8 +871,6 @@ const remainingCount = Math.max(
     type InvisibleCaptchaHandle,
   } from '../../utils/smartCaptcha';
   import {
-    LEAD_ERROR_CONSENTS,
-    LEAD_ERROR_FIELDS,
     LEAD_ERROR_SEND,
     createLeadId,
     getLeadPagePath,
@@ -822,7 +879,6 @@ const remainingCount = Math.max(
 
   interface SerializedPortfolioProject {
     id: string;
-    number: string;
     complex: string;
     title: string;
     editorialNote: string;
@@ -934,10 +990,6 @@ const remainingCount = Math.max(
         }
       };
 
-      setText(
-        '[data-detail-counter]',
-        `${project.number} / 0${projects.length}`,
-      );
       setText('[data-detail-complex]', project.complex);
       setText('[data-detail-title]', project.title);
       setText('[data-detail-note]', project.editorialNote);
@@ -1021,27 +1073,113 @@ const remainingCount = Math.max(
     let portfolioArea = '';
     let portfolioComplex = '';
 
-    const showLeadError = (message: string): void => {
+    let leadFieldErrors: LeadFieldErrors = {};
+    let isLeadSummaryVisible = false;
+    let previousPhone = '';
+
+    const showLeadError = (message: string, showPhone = true): void => {
       if (!leadError) {
         return;
       }
-      leadError.replaceChildren();
-      leadError.append(document.createTextNode(`${message} `));
-      const phoneLink = document.createElement('a');
-      phoneLink.href = SITE.phoneHref;
-      phoneLink.textContent = SITE.phoneDisplay;
-      phoneLink.className =
-        'font-medium underline decoration-border-subtle underline-offset-4';
-      leadError.append(phoneLink);
-      leadError.classList.remove('hidden');
+      const text = leadError.querySelector<HTMLElement>('[data-lead-error-text]');
+      const phoneLink = leadError.querySelector<HTMLElement>('[data-lead-error-phone]');
+      if (text) {
+        text.textContent = message;
+      }
+      if (phoneLink) {
+        phoneLink.hidden = !showPhone;
+      }
+      leadError.hidden = false;
     };
 
     const hideLeadError = (): void => {
-      leadError?.classList.add('hidden');
       if (leadError) {
-        leadError.textContent = '';
+        leadError.hidden = true;
       }
     };
+
+    const getLeadInput = (field: LeadFieldName): HTMLInputElement | null =>
+      leadForm?.querySelector<HTMLInputElement>(`[data-lead-field="${field}"]`) ??
+      null;
+
+    const readLeadValues = (): LeadContactValues => ({
+      name: getLeadInput('name')?.value ?? '',
+      phone: getLeadInput('phone')?.value ?? '',
+      acceptPrivacy: getLeadInput('acceptPrivacy')?.checked ?? false,
+      acceptPersonalData: getLeadInput('acceptPersonalData')?.checked ?? false,
+    });
+
+    const setLeadFieldError = (
+      field: LeadFieldName,
+      message: string | null,
+    ): void => {
+      const input = getLeadInput(field);
+      const errorEl = document.getElementById(`portfolio-lead-${field}-error`);
+      if (!input || !errorEl) {
+        return;
+      }
+      if (message) {
+        leadFieldErrors[field] = message;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', errorEl.id);
+      } else {
+        delete leadFieldErrors[field];
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+      }
+      errorEl.textContent = message ?? '';
+      // Строка под телефоном остаётся в потоке, чтобы форма не сдвигалась.
+      if (field !== 'phone') {
+        errorEl.hidden = !message;
+      }
+    };
+
+    const clearLeadErrors = (): void => {
+      LEAD_FIELD_ORDER.forEach((field) => setLeadFieldError(field, null));
+      leadFieldErrors = {};
+      isLeadSummaryVisible = false;
+      hideLeadError();
+    };
+
+    const handleLeadFieldInput = (field: LeadFieldName): void => {
+      if (leadFieldErrors[field]) {
+        setLeadFieldError(field, getLeadFieldError(field, readLeadValues()));
+      }
+      isLeadSummaryVisible =
+        isLeadSummaryVisible && getFirstLeadErrorField(leadFieldErrors) !== null;
+      if (isLeadSummaryVisible) {
+        showLeadError(LEAD_FORM_ERROR_SUMMARY, false);
+      } else {
+        hideLeadError();
+      }
+    };
+
+    LEAD_FIELD_ORDER.forEach((field) => {
+      getLeadInput(field)?.addEventListener('input', (event) => {
+        const input = event.currentTarget;
+        if (field === 'phone' && input instanceof HTMLInputElement) {
+          previousPhone = syncPhoneInput(
+            input,
+            previousPhone,
+            event instanceof InputEvent ? event.inputType : undefined,
+          );
+        }
+        handleLeadFieldInput(field);
+      });
+    });
+
+    getLeadInput('phone')?.addEventListener('blur', (event) => {
+      const input = event.currentTarget;
+      if (!(input instanceof HTMLInputElement)) {
+        return;
+      }
+      if (getNationalDigits(input.value) === '') {
+        input.value = '';
+        previousPhone = '';
+      } else if (!isPhoneComplete(input.value)) {
+        setLeadFieldError('phone', getLeadFieldError('phone', readLeadValues()));
+      }
+    });
 
     if (!sendingEnabled) {
       leadForm?.classList.add('hidden');
@@ -1066,7 +1204,7 @@ const remainingCount = Math.max(
       portfolioArea = projectArea ?? '';
       portfolioLeadId = createLeadId();
       portfolioSubmitting = false;
-      hideLeadError();
+      clearLeadErrors();
 
       const customEvent = new CustomEvent('monolit:lead-open', {
         detail: payload,
@@ -1092,6 +1230,7 @@ const remainingCount = Math.max(
         leadFallback?.classList.remove('hidden');
       }
       leadForm?.reset();
+      previousPhone = '';
       if (complexInput instanceof HTMLInputElement) {
         complexInput.value = projectArea
           ? `${projectComplex} (${projectArea})`
@@ -1150,20 +1289,19 @@ const remainingCount = Math.max(
           return;
         }
 
-        const formData = new FormData(leadForm);
-        const name = String(formData.get('name') ?? '');
-        const phone = String(formData.get('phone') ?? '');
-        const honeypot = String(formData.get('honeypot') ?? '');
-        const acceptPrivacy = formData.get('acceptPrivacy') === 'on';
-        const acceptPersonalData = formData.get('acceptPersonalData') === 'on';
+        const values = readLeadValues();
+        const honeypot = String(new FormData(leadForm).get('honeypot') ?? '');
+        const errors = validateLeadContact(values);
+        const firstErrorField = getFirstLeadErrorField(errors);
 
-        if (name.trim().length < 2 || !isLeadPhoneValid(phone)) {
-          showLeadError(LEAD_ERROR_FIELDS);
-          return;
-        }
+        LEAD_FIELD_ORDER.forEach((field) =>
+          setLeadFieldError(field, errors[field] ?? null),
+        );
 
-        if (!acceptPrivacy || !acceptPersonalData) {
-          showLeadError(LEAD_ERROR_CONSENTS);
+        if (firstErrorField) {
+          isLeadSummaryVisible = true;
+          showLeadError(LEAD_FORM_ERROR_SUMMARY, false);
+          getLeadInput(firstErrorField)?.focus();
           return;
         }
 
@@ -1172,6 +1310,7 @@ const remainingCount = Math.max(
           leadSubmit.disabled = true;
           leadSubmit.textContent = 'Отправляем…';
         }
+        isLeadSummaryVisible = false;
         hideLeadError();
 
         void (async () => {
@@ -1192,11 +1331,8 @@ const remainingCount = Math.max(
             const token = await captchaHandle.execute();
             const result = await sendLead(
               {
-                name,
-                phone,
+                ...values,
                 channel: 'phone',
-                acceptPrivacy,
-                acceptPersonalData,
                 source: 'portfolio-want-same',
                 page: getLeadPagePath(),
                 projectComplex: portfolioComplex,
@@ -1210,7 +1346,7 @@ const remainingCount = Math.max(
             );
 
             if (!result.ok) {
-              showLeadError(result.message);
+              showLeadError(result.message, result.showPhone);
               return;
             }
 

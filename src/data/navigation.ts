@@ -88,7 +88,6 @@ export interface HubDirectionCard {
   readonly eyebrow: string;
   readonly titlePrefix: string;
   readonly titleAccent: string;
-  readonly subtitle: string;
   readonly works: readonly string[];
   readonly actionLabel: string;
   readonly imagePath: string;
@@ -160,10 +159,10 @@ export const COMPANY_SOCIAL_LINKS: CompanySocialLinksConfig = {
 
 export const MESSENGER_LINKS: readonly MessengerLink[] = [
   {
-    id: 'telegram',
-    label: 'Написать в Telegram',
-    shortLabel: 'Telegram',
-    href: COMPANY_SOCIAL_LINKS.telegramHref,
+    id: 'max',
+    label: 'Написать в Max',
+    shortLabel: 'Max',
+    href: COMPANY_SOCIAL_LINKS.maxHref,
   },
   {
     id: 'whatsapp',
@@ -172,10 +171,10 @@ export const MESSENGER_LINKS: readonly MessengerLink[] = [
     href: COMPANY_SOCIAL_LINKS.whatsappHref,
   },
   {
-    id: 'max',
-    label: 'Написать в Max',
-    shortLabel: 'Max',
-    href: COMPANY_SOCIAL_LINKS.maxHref,
+    id: 'telegram',
+    label: 'Написать в Telegram',
+    shortLabel: 'Telegram',
+    href: COMPANY_SOCIAL_LINKS.telegramHref,
   },
 ] as const;
 
@@ -204,7 +203,7 @@ export const HUB_CONFIG: HubConfig = {
   email: COMPANY_CONTACTS.email,
   emailHref: COMPANY_CONTACTS.emailHref,
   address: COMPANY_CONTACTS.address,
-  keyFact: 'Более 300 сданных объектов',
+  keyFact: 'Более 450 успешно сданных объектов',
   requisites: COMPANY_CONTACTS.requisites,
   privacyLink: {
     label: 'Политика обработки ПД',
@@ -215,12 +214,16 @@ export const HUB_CONFIG: HubConfig = {
     {
       id: 'blagoustrojstvo',
       href: '/blagoustrojstvo/',
-      eyebrow: '01 · Территория',
-      titlePrefix: 'Благоустройство ',
-      titleAccent: 'придомовых территорий',
-      subtitle:
-        'Брусчатка, асфальтирование, отмостки и дренаж под ключ.',
-      works: ['Асфальтирование', 'Брусчатка', 'Водоотведение', 'Отмостки'],
+      eyebrow: 'Территория',
+      titlePrefix: 'Комплексное благоустройство ',
+      titleAccent: 'частных и\u00A0коммерческих территорий',
+      works: [
+        'Асфальтирование',
+        'Укладка брусчатки и тротуарной плитки',
+        'Установка бордюров',
+        'Водоотведение и дренаж',
+        'Устройство отмосток',
+      ],
       actionLabel: 'Перейти к благоустройству',
       imagePath: 'hub/landscaping-card',
       imageAlt:
@@ -229,16 +232,19 @@ export const HUB_CONFIG: HubConfig = {
     {
       id: 'remont',
       href: '/remont/',
-      eyebrow: '02 · Интерьеры',
-      titlePrefix: 'Ремонт квартир ',
+      eyebrow: 'Интерьеры',
+      titlePrefix: 'Ремонт жилых и\u00A0коммерческих помещений ',
       titleAccent: 'под\u00A0ключ',
-      subtitle:
-        'Дизайн-проект, инженерия и чистовая отделка с фиксированной сметой.',
-      works: ['Дизайн-проект', 'Черновые и чистовые работы', 'Инженерия'],
+      works: [
+        'Разработка дизайн-проекта',
+        'Монтаж инженерных систем',
+        'Черновые и чистовые работы',
+        'Финальное оснащение объекта',
+      ],
       actionLabel: 'Перейти к ремонту',
-      imagePath: 'hub/remont-card',
+      imagePath: 'hub/remont-card-2',
       imageAlt:
-        'Современный интерьер квартиры после комплексного ремонта под ключ в Тюмени',
+        'Тёплая гостиная со столовой зоной, диваном и подвесными светильниками после ремонта под ключ',
     },
   ],
 } as const;

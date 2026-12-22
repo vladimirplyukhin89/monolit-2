@@ -11,6 +11,9 @@ import { LEAD_ERROR_SEND } from '../../utils/sendLead';
 
 export { isLeadSendingEnabled };
 
+export const LEAD_ALERT_CLASS =
+  'flex animate-fade-in cursor-default items-start gap-3 border border-border-danger bg-danger-muted px-4 py-3 text-sm font-semibold leading-relaxed text-danger';
+
 const NOTICE_HREF = 'https://yandex.ru/legal/smartcaptcha_notice/';
 
 export function LeadCaptchaNotice() {
@@ -99,22 +102,43 @@ export function LeadContactFallback({
 
 export function LeadFormAlert({
   message,
+  showPhone = false,
 }: {
   readonly message: string;
+  /** Только для сбоев отправки: рядом с ошибкой ввода телефон компании сбивает с толку. */
+  readonly showPhone?: boolean;
 }): ReactNode {
   return (
-    <p
-      role="alert"
-      className="animate-fade-in cursor-default border-l-2 border-accent bg-accent-muted px-3.5 py-2.5 text-xs leading-relaxed text-text-primary"
-    >
-      {message}{' '}
-      <a
-        href={SITE.phoneHref}
-        className="font-medium underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-accent"
+    <div role="alert" className={LEAD_ALERT_CLASS}>
+      <svg
+        className="mt-0.5 h-5 w-5 shrink-0"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
       >
-        {SITE.phoneDisplay}
-      </a>
-    </p>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7.5v5" />
+        <path d="M12 16.2v.1" />
+      </svg>
+      <p>
+        {message}
+        {showPhone && (
+          <>
+            {' '}
+            <a
+              href={SITE.phoneHref}
+              className="whitespace-nowrap underline underline-offset-4"
+            >
+              {SITE.phoneDisplay}
+            </a>
+          </>
+        )}
+      </p>
+    </div>
   );
 }
 

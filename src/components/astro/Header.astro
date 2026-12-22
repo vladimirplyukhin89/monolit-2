@@ -159,7 +159,7 @@ const ctaHref = isLandscaping ? '#contact-form' : '/remont/#contact-form';
             aria-label="Направления компании"
             class="divide-y divide-border-subtle border-y border-border-subtle"
           >
-            {DIRECTION_PAGES.map((page, index) => {
+            {DIRECTION_PAGES.map((page) => {
               const isActive = page.id === activePageId;
               return (
                 <a
@@ -167,16 +167,13 @@ const ctaHref = isLandscaping ? '#contact-form' : '/remont/#contact-form';
                   data-mobile-nav-link
                   aria-current={isActive ? 'page' : undefined}
                   class:list={[
-                    'flex items-baseline justify-between py-4 text-base font-normal transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent',
+                    'block py-4 text-base font-normal transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent',
                     isActive
                       ? 'text-accent'
                       : 'text-text-primary hover:text-accent',
                   ]}
                 >
-                  <span>{page.label}</span>
-                  <span class="font-serif text-sm italic text-accent">
-                    {`0${index + 1}`}
-                  </span>
+                  {page.label}
                 </a>
               );
             })}
@@ -381,12 +378,9 @@ const ctaHref = isLandscaping ? '#contact-form' : '/remont/#contact-form';
               <a
                 href={item.href}
                 data-mobile-nav-link
-                class="flex items-baseline justify-between py-4 text-base font-normal text-text-primary transition-colors duration-300 hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                class="block py-4 text-base font-normal text-text-primary transition-colors duration-300 hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
               >
-                <span>{item.label}</span>
-                <span class="font-serif text-sm italic text-accent">
-                  {item.number}
-                </span>
+                {item.label}
               </a>
             ))}
           </nav>

@@ -47,10 +47,6 @@ export interface TabbedGalleryProps {
 
 const AUTOPLAY_MS = 5000;
 
-function formatIndex(value: number): string {
-  return String(value).padStart(2, '0');
-}
-
 function nextAutoplayPosition(
   tabs: readonly GalleryTab[],
   tabIndex: number,
@@ -93,7 +89,7 @@ function GalleryPhotoFrame({
   readonly activeIndex: number;
   readonly aspectClassName: string;
   readonly frameClassName: string;
-  readonly badge?: { readonly number: string; readonly label: string };
+  readonly badge?: string;
   readonly gradientClassName: string;
   readonly showArrows: boolean;
   readonly onPrev: () => void;
@@ -131,11 +127,8 @@ function GalleryPhotoFrame({
         })}
         <div aria-hidden="true" className={gradientClassName} />
         {badge && (
-          <span className="pointer-events-none absolute top-4 left-4 z-10 inline-flex cursor-default items-center gap-2 border border-border-subtle bg-bg-primary/85 px-3 py-1.5 text-[11px] font-medium uppercase leading-none tracking-[0.18em] text-text-secondary backdrop-blur-sm select-none">
-            <span className="font-serif text-xs italic text-accent" aria-hidden="true">
-              {badge.number}
-            </span>
-            <span>{badge.label}</span>
+          <span className="pointer-events-none absolute top-4 left-4 z-10 inline-flex cursor-default items-center border border-border-subtle bg-bg-primary/85 px-3 py-1.5 text-[11px] font-medium uppercase leading-none tracking-[0.18em] text-text-secondary backdrop-blur-sm select-none">
+            {badge}
           </span>
         )}
         {showArrows && <SlideArrows onPrev={onPrev} onNext={onNext} />}
@@ -321,7 +314,7 @@ export default function TabbedGallery({
     >
       <p className="sr-only" aria-live="polite">
         {showTabs ? `${activeTab.label}. ` : ''}
-        Слайд {formatIndex(safeSlideIndex + 1)} из {formatIndex(totalSlides)}
+        Слайд {safeSlideIndex + 1} из {totalSlides}
       </p>
       {/* Верхняя панель: табы категорий или подпись блока */}
       <div className="border-b border-border-subtle bg-bg-elevated px-5 py-4 sm:px-6 lg:px-8">
@@ -343,33 +336,21 @@ export default function TabbedGallery({
                   aria-selected={isSelected}
                   aria-controls={`${instanceId}-panel-${tab.id}`}
                   onClick={() => handleTabChange(index)}
-                  className={`inline-flex min-h-11 shrink-0 snap-start cursor-pointer items-center gap-2 rounded-sm border px-3.5 py-2 text-xs font-medium transition-colors duration-[300ms] ease-[var(--ease-editorial)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:px-4 sm:text-sm ${
+                  className={`inline-flex min-h-11 shrink-0 snap-start cursor-pointer items-center rounded-sm border px-3.5 py-2 text-xs font-medium transition-colors duration-[300ms] ease-[var(--ease-editorial)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:px-4 sm:text-sm ${
                     isSelected
                       ? 'border-border-accent bg-accent-muted text-accent'
                       : 'border-border-subtle bg-bg-secondary text-text-secondary hover:border-border-accent hover:text-text-primary'
                   }`}
                 >
-                  <span
-                    className="font-serif text-sm italic leading-none text-accent"
-                    aria-hidden="true"
-                  >
-                    {tab.number}
-                  </span>
-                  <span>{tab.label}</span>
+                  {tab.label}
                 </button>
               );
             })}
           </div>
         ) : (
-          <div className="flex cursor-default items-center gap-3">
-            <span className="font-serif text-base italic leading-none text-accent">
-              {activeTab.number}
-            </span>
-            <span className="h-3.5 w-px bg-border-subtle" aria-hidden="true" />
-            <span className="text-xs uppercase tracking-[0.18em] text-text-muted">
-              {activeTab.label}
-            </span>
-          </div>
+          <p className="cursor-default text-xs uppercase tracking-[0.18em] text-text-muted">
+            {activeTab.label}
+          </p>
         )}
       </div>
 
@@ -393,11 +374,7 @@ export default function TabbedGallery({
                 ? 'border-b border-border-subtle bg-bg-primary lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:border-b-0'
                 : 'order-2 bg-bg-primary lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1'
             }
-            badge={
-              variant === 'works'
-                ? { number: activeTab.number, label: activeTab.label }
-                : undefined
-            }
+            badge={variant === 'works' ? activeTab.label : undefined}
             gradientClassName={
               variant === 'works'
                 ? 'pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-bg-primary/65 via-bg-primary/20 to-transparent'

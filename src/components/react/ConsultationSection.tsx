@@ -2,26 +2,31 @@ import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   CONSULTATION_STEPS,
   LEAD_FORM_DISCOUNT_NOTE,
+  LEAD_FORM_INTRO,
   PREFERRED_CONTACT_CHANNELS,
   getPreferredChannelLabel,
-  validateLeadContact,
+  type LeadContactValues,
   type PreferredContactChannelId,
   type PreferredContactChannelOption,
 } from '../../data/lead';
 import { SITE_CONFIG } from '../../data/navigation';
 import { selectedLeadContext } from '../../stores/lead';
 import {
+  LeadConsentFields,
+  LeadNameField,
+  LeadPhoneField,
+  useLeadFormErrors,
+} from './LeadFields';
+import {
   LeadCaptchaContainer,
   LeadCaptchaNotice,
   LeadContactFallback,
-  LeadFormAlert,
   LeadHoneypotField,
   isLeadSendingEnabled,
   useInvisibleLeadCaptcha,
 } from './LeadProtection';
 import {
   LEAD_ERROR_SEND,
-  canEnableLeadSubmit,
   createLeadId,
   getLeadPagePath,
   sendLead,
@@ -52,12 +57,8 @@ export interface ConsultationSectionProps {
   readonly children?: ReactNode;
 }
 
-interface ConsultationFormState {
+interface ConsultationFormState extends LeadContactValues {
   readonly channel: PreferredContactChannelId;
-  readonly name: string;
-  readonly phone: string;
-  readonly acceptPrivacy: boolean;
-  readonly acceptPersonalData: boolean;
 }
 
 const DEFAULT_CONTACT_INFO: ConsultationContactInfo = {
@@ -82,7 +83,7 @@ function createInitialForm(): ConsultationFormState {
 
 export default function ConsultationSection({
   eyebrow = 'Диалог со студией · Без навязчивых звонков',
-  description = 'Расскажите о вашей квартире, доме или задаче — спокойно обсудим сроки, ориентир бюджета и оптимальный формат работы. Заявку разбирает ведущий инженер, а не колл-центр.',
+  description = LEAD_FORM_INTRO,
   steps = CONSULTATION_STEPS,
   channels = PREFERRED_CONTACT_CHANNELS,
   contactInfo = DEFAULT_CONTACT_INFO,
@@ -93,19 +94,21 @@ export default function ConsultationSection({
   const formCardRef = useRef<HTMLDivElement | null>(null);
   const [form, setForm] = useState<ConsultationFormState>(createInitialForm);
   const [honeypot, setHoneypot] = useState<string>('');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const formErrors = useLeadFormErrors(formId);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const leadIdRef = useRef<string>(createLeadId());
   const submittingRef = useRef<boolean>(false);
   const sendingEnabled = isLeadSendingEnabled();
   const captcha = useInvisibleLeadCaptcha();
-  const canSubmit = canEnableLeadSubmit(
-    form.name,
-    form.phone,
-    form.acceptPrivacy,
-    form.acceptPersonalData,
-  );
+
+  const updateField = <K extends keyof LeadContactValues>(
+    field: K,
+    value: LeadContactValues[K],
+  ): void => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    formErrors.handleChange(field, { ...form, [field]: value });
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -114,21 +117,12 @@ export default function ConsultationSection({
       return;
     }
 
-    const validationError = validateLeadContact(
-      form.name,
-      form.phone,
-      form.acceptPrivacy,
-      form.acceptPersonalData,
-    );
-
-    if (validationError) {
-      setErrorMessage(validationError);
+    if (!formErrors.validate(form)) {
       return;
     }
 
     submittingRef.current = true;
     setIsSubmitting(true);
-    setErrorMessage(null);
 
     try {
       const token = await captcha.execute();
@@ -151,7 +145,7 @@ export default function ConsultationSection({
       );
 
       if (!result.ok) {
-        setErrorMessage(result.message);
+        formErrors.failSend(result.message, result.showPhone);
         return;
       }
 
@@ -169,7 +163,7 @@ export default function ConsultationSection({
         });
       });
     } catch {
-      setErrorMessage(LEAD_ERROR_SEND);
+      formErrors.failSend(LEAD_ERROR_SEND);
     } finally {
       captcha.reset();
       submittingRef.current = false;
@@ -180,7 +174,7 @@ export default function ConsultationSection({
   const handleReset = (): void => {
     setForm(createInitialForm());
     setHoneypot('');
-    setErrorMessage(null);
+    formErrors.reset();
     setIsSubmitted(false);
     setIsSubmitting(false);
     submittingRef.current = false;
@@ -210,14 +204,12 @@ export default function ConsultationSection({
                 {steps.map((step) => (
                   <li
                     key={step.number}
-                    className="flex cursor-default items-start gap-4 py-4"
+                    className="flex cursor-default items-start gap-3 py-4"
                   >
                     <span
                       aria-hidden="true"
-                      className="mt-0.5 shrink-0 font-serif text-base italic leading-none text-accent"
-                    >
-                      {step.number}
-                    </span>
+                      className="mt-[0.7em] h-1 w-1 shrink-0 bg-accent"
+                    />
                     <span className="text-xs leading-relaxed text-text-secondary sm:text-sm">
                       {step.text}
                     </span>
@@ -278,11 +270,8 @@ export default function ConsultationSection({
                   />
                   <LeadCaptchaContainer containerRef={captcha.containerRef} />
                   <fieldset className="m-0 border-0 p-0">
-                    <legend className="cursor-default text-xs uppercase tracking-[0.18em] text-text-muted">
-                      <span className="font-serif text-sm italic normal-case tracking-normal text-accent">
-                        01
-                      </span>
-                      {' · Удобный способ связи'}
+                    <legend className="cursor-default text-xs uppercase tracking-[0.18em] text-text-secondary">
+                      Удобный способ связи
                     </legend>
 
                     <div
@@ -328,141 +317,50 @@ export default function ConsultationSection({
                   </fieldset>
 
                   <div className="border-t border-border-subtle pt-6 mt-3.5">
-                    <p className="cursor-default text-xs uppercase tracking-[0.18em] text-text-muted">
-                      <span className="font-serif text-sm italic normal-case tracking-normal text-accent">
-                        02
-                      </span>
-                      {' · Ваши контакты'}
+                    <p className="cursor-default text-xs uppercase tracking-[0.18em] text-text-secondary">
+                      Ваши контакты
                     </p>
 
-                    <div className="mt-3.5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor={`${formId}-name`}
-                          className="block text-xs uppercase tracking-[0.16em] text-text-muted"
-                        >
-                          Ваше имя
-                        </label>
-                        <input
-                          id={`${formId}-name`}
-                          name="name"
-                          type="text"
-                          required
-                          autoComplete="name"
-                          value={form.name}
-                          onChange={(event) => {
-                            setForm((prev) => ({
-                              ...prev,
-                              name: event.target.value,
-                            }));
-                            if (errorMessage) {
-                              setErrorMessage(null);
-                            }
-                          }}
-                          placeholder="Например, Елена"
-                          className="mt-2 w-full rounded-sm border border-border-subtle bg-bg-primary px-4 py-3 text-base text-text-primary placeholder:text-text-muted transition-colors duration-[300ms] ease-[var(--ease-editorial)] focus-visible:border-border-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
-                        />
-                      </div>
+                    <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <LeadNameField
+                        id={`${formId}-name`}
+                        value={form.name}
+                        error={formErrors.errors.name}
+                        placeholder="Например, Елена"
+                        onChange={(value) => updateField('name', value)}
+                      />
+                      <LeadPhoneField
+                        id={`${formId}-phone`}
+                        value={form.phone}
+                        error={formErrors.errors.phone}
+                        onChange={(value) => updateField('phone', value)}
+                        onIncomplete={() => formErrors.handlePhoneIncomplete(form)}
+                      />
+                    </div>
 
-                      <div>
-                        <label
-                          htmlFor={`${formId}-phone`}
-                          className="block text-xs uppercase tracking-[0.16em] text-text-muted"
-                        >
-                          Телефон или мессенджер
-                        </label>
-                        <input
-                          id={`${formId}-phone`}
-                          name="phone"
-                          type="tel"
-                          inputMode="tel"
-                          required
-                          autoComplete="tel"
-                          enterKeyHint="send"
-                          value={form.phone}
-                          onChange={(event) => {
-                            setForm((prev) => ({
-                              ...prev,
-                              phone: event.target.value,
-                            }));
-                            if (errorMessage) {
-                              setErrorMessage(null);
-                            }
-                          }}
-                          placeholder="+7 (900) 000-00-00"
-                          className="mt-2 w-full rounded-sm border border-border-subtle bg-bg-primary px-4 py-3 text-base text-text-primary placeholder:text-text-muted transition-colors duration-[300ms] ease-[var(--ease-editorial)] focus-visible:border-border-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
-                        />
-                      </div>
+                    <div className="mt-2 border-t border-border-subtle pt-4">
+                      <LeadConsentFields
+                        idPrefix={formId}
+                        values={form}
+                        errors={formErrors.errors}
+                        onChange={updateField}
+                      />
                     </div>
                   </div>
-
-                  <div className="space-y-2.5 border-t border-border-subtle pt-5">
-                    <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-text-secondary">
-                      <input
-                        type="checkbox"
-                        checked={form.acceptPrivacy}
-                        onChange={(event) => {
-                          setForm((prev) => ({
-                            ...prev,
-                            acceptPrivacy: event.target.checked,
-                          }));
-                          if (errorMessage) {
-                            setErrorMessage(null);
-                          }
-                        }}
-                        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
-                      />
-                      <span>
-                        Согласен с{' '}
-                        <a
-                          href="/privacy/"
-                          className="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
-                        >
-                          политикой конфиденциальности
-                        </a>
-                      </span>
-                    </label>
-
-                    <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-text-secondary">
-                      <input
-                        type="checkbox"
-                        checked={form.acceptPersonalData}
-                        onChange={(event) => {
-                          setForm((prev) => ({
-                            ...prev,
-                            acceptPersonalData: event.target.checked,
-                          }));
-                          if (errorMessage) {
-                            setErrorMessage(null);
-                          }
-                        }}
-                        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
-                      />
-                      <span>
-                        Даю{' '}
-                        <a
-                          href="/personal-data/"
-                          className="underline decoration-border-subtle underline-offset-4 transition-colors duration-[300ms] hover:text-text-primary"
-                        >
-                          согласие на обработку персональных данных
-                        </a>
-                      </span>
-                    </label>
-                  </div>
-
-                  {errorMessage && <LeadFormAlert message={errorMessage} />}
 
                   <p className="cursor-default border border-border-accent bg-accent-muted px-4 py-3 text-sm leading-relaxed text-text-primary">
                     {LEAD_FORM_DISCOUNT_NOTE}
                   </p>
 
+                  {formErrors.alert}
+
                   {sendingEnabled ? (
                     <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                       <button
                         type="submit"
-                        disabled={!canSubmit || isSubmitting}
+                        disabled={isSubmitting}
                         className={`inline-flex w-full items-center justify-center gap-2.5 rounded-sm px-7 py-4 text-sm font-semibold text-white transition-colors duration-[350ms] ease-[var(--ease-editorial)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary sm:w-auto ${
-                          !canSubmit || isSubmitting
+                          isSubmitting
                             ? 'cursor-not-allowed bg-accent/50'
                             : 'cursor-pointer bg-accent hover:bg-accent-hover'
                         }`}

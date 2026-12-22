@@ -739,6 +739,11 @@ export const LANDSCAPING_CONTACT_CHANNELS = [
     hint: 'Перезвоним за 15 мин',
   },
   {
+    id: 'max',
+    label: 'Max',
+    hint: 'Быстро в мессенджере',
+  },
+  {
     id: 'telegram',
     label: 'Telegram',
     hint: 'Спокойно в чате',
@@ -747,11 +752,6 @@ export const LANDSCAPING_CONTACT_CHANNELS = [
     id: 'whatsapp',
     label: 'WhatsApp',
     hint: 'Быстро в чате',
-  },
-  {
-    id: 'max',
-    label: 'Max',
-    hint: 'Быстро в мессенджере',
   },
   {
     id: 'meeting',
